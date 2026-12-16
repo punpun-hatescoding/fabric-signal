@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Texture translator</title>
+<meta name="claude:search" content="An interactive sound toy that turns a photo of any texture, such as fabric from Tân Định market, into a beat made from field recordings. Upload a texture, the page first weaves it into a visible pattern of bars, lines, diamonds and dots, then plays that pattern with Tân Định market recordings it prefers, drawing the result as a glossy score. Similar to a step sequencer or image-to-music generator, with a shared archive of translated textures.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e1130;--panel:#161a40;--panel2:#1d2250;--ink:#f3eadf;--muted:#aaa7c6;--acc:#ef8a5a;--acc2:#7fd6c8;--line:rgba(243,234,223,.14)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:inherit;font-weight:700;line-height:1.1;letter-spacing:-.015em;margin:0}
+a{color:var(--acc)}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:clamp(16px,4vw,32px)}
+section{padding-block:clamp(28px,5vw,48px)}
+#translator{padding-top:8px}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.upbtn{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;color:var(--ink)!important;font-size:16px!important}
+.upbtn:hover{border-color:var(--acc)}.upbtn:focus-within{outline:2px solid var(--acc2);outline-offset:2px}
+.upbtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;font-size:0}
+.pri{background:var(--acc);color:#1a1020;border-color:var(--acc);font-weight:600}
+.small{font-size:13px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;gap:16px;align-items:center;justify-content:space-between;min-height:56px;flex-wrap:wrap}
+.top nav{display:flex;gap:18px;font-size:14px}
+.top nav a{color:var(--muted);text-decoration:none}.top nav a:hover{color:var(--ink)}
+.hero{padding-block:clamp(28px,5vw,48px) 20px}
+.hero h1{font-size:clamp(30px,4.2vw,48px);max-width:24ch}
+.hero p{max-width:62ch;color:var(--muted);margin:16px 0 0;font-size:17px}
+.hero .vi{font-size:15px;margin-top:6px}
+</style>
+<header class="top"><div class="wrap">
+  <strong>Alien Signal II · Tân Định</strong>
+  <nav><a href="#translator">Translator</a><a href="#archive">Archive</a><a href="#how">How it works</a></nav>
+</div></header>
+<section class="hero"><div class="wrap">
+  <h1>Only in Saigon can we see these textures. Only in Saigon can we hear these sounds.</h1>
+  <p>Humans can only see; they can only hear. Every texture here was photographed in Tân Định market and around Saigon, and every sound was recorded there too. The page weaves a texture into a pattern you can see, then plays that pattern with the market sounds it likes best. Nobody tunes the result: each texture has exactly one translation, as fixed as the place it came from.</p>
+  <p class="small vi">Chỉ ở Sài Gòn mới có những chất liệu này. Chỉ ở Sài Gòn mới nghe được những âm thanh này.</p>
+</div></section>
+
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:12px;background:var(--acc);border-radius:18px}
+.pane{position:relative;background:var(--bg);border-radius:10px;overflow:hidden;aspect-ratio:1/1}
+.pane.score{background:#07081a;aspect-ratio:2.6/1;grid-column:1/-1}
+.pane.pat{background:#07081a}
+.legend{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.legend span{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:rgba(14,17,48,.82)}
+.pane canvas{display:block;width:100%;height:100%}
+.lbl{position:absolute;top:10px;left:10px;z-index:2;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(14,17,48,.78);color:var(--ink);pointer-events:none}
+.drop{position:absolute;inset:0;display:none;place-items:center;background:rgba(14,17,48,.85);font-size:22px;font-weight:700;z-index:3}
+.pane.over .drop{display:grid}
+.tag{position:absolute;left:12px;bottom:12px;right:12px;display:flex;justify-content:space-between;gap:8px;align-items:flex-end;pointer-events:none}
+.tag b{font-size:19px;font-weight:700;text-shadow:0 1px 8px #000}
+.tag span{font-size:13px;color:#f3eadf;text-shadow:0 1px 6px #000;text-align:right}
+.tools{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;align-content:flex-start;background:var(--panel);border-radius:14px;padding:12px 14px}
+.bar h3{width:100%;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0}
+.bar label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.bar input[type=range]{width:120px;accent-color:var(--acc)}
+#bpm{font-variant-numeric:tabular-nums;color:var(--ink)}
+.bar select{min-height:44px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);padding:0 12px}
+#play{min-width:120px}
+.status{font-size:14px;color:var(--muted);margin-top:10px;min-height:22px}
+@media(max-width:860px){.tools{grid-template-columns:1fr}}
+@media(max-width:760px){.stage{grid-template-columns:1fr}.pane.score{aspect-ratio:4/3}}
+@media(max-width:520px){.tag span{display:none}.tag b{font-size:17px}}
+</style>
+<section id="translator"><div class="wrap">
+  <div class="stage">
+    <div class="pane" id="texPane"><span class="lbl">1 · See the texture</span>
+      <canvas id="tex" width="640" height="640" aria-label="Texture with its reading grid"></canvas>
+      <div class="tag"><b id="texName">…</b><span id="texOrigin"></span></div>
+      <div class="drop">Drop a texture</div>
+    </div>
+    <div class="pane pat"><span class="lbl">2 · Read its pattern</span><canvas id="pat" width="640" height="640" aria-label="Woven pattern read from the texture"></canvas>
+      <div class="legend"><span>▮ hit</span><span>▬ hold</span><span>◆ accent</span><span>● ghost</span></div></div>
+    <div class="pane score"><span class="lbl">3 · Hear the translation</span><canvas id="score" aria-label="Alien score of the translation"></canvas></div>
+  </div>
+  <div class="tools">
+  <div class="bar">
+    <h3>Play</h3>
+    <button class="pri" id="play" disabled>Loading…</button>
+    <label class="upbtn" id="upload"><input type="file" id="file" accept="image/*,.heic,.heif">Add a Saigon texture</label>
+    <span class="small">Tempo <b id="bpm">…</b> bpm, set by the texture</span>
+  </div>
+  <div class="bar">
+    <h3>Keep</h3>
+    <label>Length <select id="len"><option value="30">30 s</option><option value="60">1 min</option><option value="180" selected>3 min</option></select></label>
+    <button id="expSound">Export sound (.mp3)</button>
+    <button id="expPat">Save pattern (.png)</button>
+    <button id="expCard">Save image card (.png)</button>
+    <button id="toArchive">Add to archive</button>
+  </div>
+  </div>
+  <div class="status" id="status" role="status"></div>
+</div></section>
+
+<style>
+.read{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,40px)}
+.read h2{font-size:26px;margin-bottom:8px}
+.persona{font-size:clamp(22px,2.6vw,30px);font-weight:600;color:var(--acc);margin:4px 0 18px;line-height:1.2}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.nums div{background:var(--panel);border-radius:12px;padding:12px 14px}
+.nums b{display:block;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.nums span{font-size:13px;color:var(--muted)}
+.snd{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
+.snd li{display:flex;gap:10px;align-items:center;padding:7px 10px;border-radius:8px;font-size:15px;cursor:pointer;min-height:40px}
+.snd li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.snd li:hover{background:var(--panel)}
+.snd li i{font-style:normal;width:26px;text-align:center;font-weight:600;border-radius:6px;font-size:13px}
+.snd li.kept i{background:var(--acc);color:#1a1020}
+.snd li.out{color:var(--muted);opacity:.55}
+.snd li.out span{text-decoration:line-through}
+.outs{margin-top:10px}.outs summary{cursor:pointer;color:var(--muted);font-size:14px;padding:8px 10px;min-height:40px}
+.snd li em{flex:none;font-style:normal;font-size:12px;color:var(--muted)}
+@media(max-width:760px){.read{grid-template-columns:1fr}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="readsec"><div class="wrap read">
+  <div>
+    <h2>Its personality</h2>
+    <div class="persona" id="persona">…</div>
+    <div class="nums" id="nums"></div>
+  </div>
+  <div>
+    <h2>What it chooses to hear</h2>
+    <p class="small">Out of 61 recordings made by the group around Tân Định, the texture keeps the 8 whose texture matches its own (bright or dark, rhythmic or smooth, calm or sudden) and filters out the rest. Tap any sound to hear it raw.</p>
+    <ul class="snd" id="snd"></ul>
+    <details class="outs"><summary id="outCount">Filtered out</summary><ul class="snd" id="snd2"></ul></details>
+  </div>
+</div></section>
+
+<style>
+.arch{border-top:1px solid var(--line)}
+.arch h2{font-size:28px;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-top:18px}
+.card{background:var(--panel);border-radius:12px;overflow:hidden;text-align:left;padding:0;border:1px solid transparent;cursor:pointer;display:flex;flex-direction:column;min-height:0}
+.card.on{border-color:var(--acc)}
+.card canvas,.card img{width:100%;aspect-ratio:1/1;display:block;object-fit:cover}
+.card div{padding:10px 12px 12px}
+.card b{display:block;font-size:15px}
+.card span{font-size:13px;color:var(--muted)}
+.dlg{position:fixed;inset:0;background:rgba(5,6,20,.7);display:none;place-items:center;padding:16px;z-index:9}
+.dlg.open{display:grid}
+.dlg form{background:var(--panel);border-radius:16px;padding:24px;width:min(440px,100%);display:grid;gap:12px}
+.dlg input,.dlg textarea{font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit}
+.dlg .row{display:flex;gap:10px;justify-content:flex-end}
+</style>
+<section class="arch" id="archive"><div class="wrap">
+  <h2>Archive of translations</h2>
+  <p class="small" id="archNote">Every texture here was photographed in Tân Định market and the streets around it. Textures added by visitors become part of a shared record between the two species.</p>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<div class="dlg" id="dlg"><form id="dlgForm">
+  <h3>Add to the archive</h3>
+  <input id="fName" maxlength="60" placeholder="Name, e.g. Stall 14 brocade" required>
+  <input id="fOrigin" maxlength="80" placeholder="Where it was found">
+  <textarea id="fNote" maxlength="240" rows="3" placeholder="What this texture remembers"></textarea>
+  <div class="row"><button type="button" id="dlgCancel">Cancel</button><button class="pri" type="submit">Add</button></div>
+</form></div>
+
+<style>
+.how{border-top:1px solid var(--line)}
+.how h2{font-size:28px;margin-bottom:18px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.steps div{background:var(--panel);border-radius:12px;padding:16px}
+.steps h3{font-size:18px;margin-bottom:6px;color:var(--acc)}
+.map{margin-top:22px;display:grid;gap:6px}
+.map div{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1.4fr);gap:10px;padding:10px 14px;background:var(--panel);border-radius:10px;font-size:15px}
+.map i{font-style:normal;color:var(--acc)}
+@media(max-width:760px){.steps{grid-template-columns:1fr}.map div{grid-template-columns:1fr}.map i{display:none}}
+footer{border-top:1px solid var(--line);padding-block:20px 32px;font-size:13px;color:var(--muted)}
+</style>
+<section class="how" id="how"><div class="wrap">
+  <h2>How the translation works</h2>
+  <div class="steps">
+    <div><h3>1 · See</h3>A texture photographed in Saigon is cut into a grid, 16 steps across and 8 voices down. Its colours are reduced to a palette of four.</div>
+    <div><h3>2 · Pattern</h3>Each square becomes a woven mark: a bar where edges run up and down, a line where they run across, a diamond where both are strong, a dot where they are faint. The pattern is the score.</div>
+    <div><h3>3 · Hear</h3>The playhead reads the pattern left to right. Each mark plays a slice of a Tân Định recording the texture chose, cut at a real moment of impact. The same texture always gives the same message.</div>
+  </div>
+  <div class="map" id="map"></div>
+</div></section>
+<footer><div class="wrap">Alien Signal II · NTNU × RMIT · Recordings by Aly, Bảo Châu, Casper, Selene, Tina and the first field set; textures photographed in and around Tân Định market, December 2026.</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const COLS=16,ROWS=8,N=256,SR=44100;
+const SCALE=[0,3,5,7,10,12,15,17];
+const statusEl=$('#status');
+const say=t=>{statusEl.textContent=t};
+
+$('#map').innerHTML=[
+ ['▮ Bar (vertical edges)','A short, sharp hit'],
+ ['▬ Line (horizontal edges)','A long held sound that rings into the next step'],
+ ['◆ Diamond (strong edges both ways)','A loud accent, pitched up'],
+ ['● Dot (faint edges)','A quiet ghost note, pitched down'],
+ ['Repetition and sharp edges','Mechanical: short, tight, even hits, more rhythmic recordings'],
+ ['Soft, flowing, low contrast','Organic: long tails, swing, echo, smoother recordings'],
+ ['Brightness','Tempo, and how high the chosen sounds are'],
+ ['Saturation and hue','Pitch spread and filter colour; pink and warm tones bubble upward'],
+].map(r=>`<div><span>${r[0]}</span><i>→</i><span>${r[1]}</span></div>`).join('');
+
+/* ---------- procedural textures from our research ---------- */
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function weave(g,S,amt){const d=g.getImageData(0,0,S,S),p=d.data,r=rng(7);for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=(y*S+x)*4,k=((x>>1)+(y>>1))%2?amt:-amt,n=(r()-.5)*amt*1.4+k;p[i]+=n;p[i+1]+=n;p[i+2]+=n}g.putImageData(d,0,0)}
+function mk(draw,amt=14){const S=512,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');draw(g,S);weave(g,S,amt);return c}
+const PRE=[
+ {id:'p-tandinh-01',name:'Tân Định fabric no.1',origin:'Copper and indigo pinwheels on brushed cotton',src:'tex/tandinh-01.jpg'},
+ {id:'p-6864',name:'Embroidered lace',origin:'Fabric stall, Tân Định market',src:'tex/6864.jpg'},
+ {id:'p-6865',name:'Sequin fabrics',origin:'Fabric stall, Tân Định market',src:'tex/6865.jpg'},
+ {id:'p-6866',name:'Folded fabric bolts',origin:'Fabric stall, Tân Định market',src:'tex/6866.jpg'},
+ {id:'p-6816',name:'Fabric aisle',origin:'Tân Định market',src:'tex/6816.jpg'},
+ {id:'p-6857',name:'Fabric hall under flags',origin:'Tân Định market',src:'tex/6857.jpg'},
+ {id:'p-6817',name:'Market hall and stalls',origin:'Tân Định market',src:'tex/6817.jpg'},
+ {id:'p-6818',name:'Dried goods stall',origin:'Tân Định market',src:'tex/6818.jpg'},
+ {id:'p-6873',name:'Wall of shoes',origin:'Tân Định market',src:'tex/6873.jpg'},
+ {id:'p-6854',name:'Clock repair kiosk',origin:'Tân Định market',src:'tex/6854.jpg'},
+ {id:'p-6868',name:'Steel roof trusses',origin:'Tân Định market',src:'tex/6868.jpg'},
+ {id:'p-6858',name:'Worn floor tiles',origin:'Tân Định market',src:'tex/6858.jpg'},
+ {id:'p-6867',name:'Blue tarp',origin:'Saigon street',src:'tex/6867.jpg'},
+ {id:'p-6869',name:'Striped tarp',origin:'Saigon street',src:'tex/6869.jpg'},
+ {id:'p-6827',name:'Terrazzo pavement',origin:'Saigon street',src:'tex/6827.jpg'},
+ {id:'p-6829',name:'Church gate ironwork',origin:'Tân Định church',src:'tex/6829.jpg'},
+ {id:'p-6833',name:'Pink church and tea umbrella',origin:'Tân Định church',src:'tex/6833.jpg'},
+ {id:'p-6834',name:'Pink church wall',origin:'Tân Định church',src:'tex/6834.jpg'},
+ {id:'p-6823',name:'Mossy wall with graffiti',origin:'Saigon alley',src:'tex/6823.jpg'},
+ {id:'p-6879',name:'Peeling blue wall',origin:'Saigon alley',src:'tex/6879.jpg'},
+ {id:'p-6826',name:'Pillar and green gate',origin:'Saigon alley',src:'tex/6826.jpg'},
+ {id:'p-6876',name:'Painted wall stripe',origin:'Saigon alley',src:'tex/6876.jpg'},
+ {id:'p-6855',name:'Marble wall',origin:'Saigon',src:'tex/6855.jpg'},
+ {id:'p-6820',name:'Iron frames and cables',origin:'Saigon alley',src:'tex/6820.jpg'}
+];
+function dia(g,x,y,r,c){g.fillStyle=c;g.beginPath();g.moveTo(x,y-r);g.lineTo(x+r,y);g.lineTo(x,y+r);g.lineTo(x-r,y);g.closePath();g.fill()}
+function sq(g,x,y,r,a){g.save();g.translate(x,y);g.rotate(a);g.fillRect(-r,-r,r*2,r*2);g.restore()}
+
+/* ---------- state ---------- */
+let SOUNDS=[],BUFS={},cur=null,an=null,P=null,favs=[],active=[];
+const work=document.createElement('canvas');work.width=work.height=N;const wg=work.getContext('2d',{willReadFrequently:true});
+
+function cover(g,img,W,H){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,s=Math.max(W/iw,H/ih),w=iw*s,h=ih*s;g.drawImage(img,(W-w)/2,(H-h)/2,w,h)}
+function loadImg(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src})}
+
+/* ---------- analysis ---------- */
+function analyse(){
+  wg.clearRect(0,0,N,N);cover(wg,cur.img,N,N);
+  const d=wg.getImageData(0,0,N,N).data,L=new Float32Array(N*N);
+  let sl=0,sl2=0,ss=0,hx=0,hy=0;
+  const cw=N/COLS,ch=N/ROWS,cells=[];for(let i=0;i<ROWS*COLS;i++)cells.push({e:0,l:0,s:0,hx:0,hy:0,r:0,g:0,b:0});
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const i=y*N+x,r=d[i*4]/255,g=d[i*4+1]/255,b=d[i*4+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=.299*r+.587*g+.114*b,s=mx?(mx-mn)/mx:0;
+    let h=0;if(mx>mn){h=mx===r?((g-b)/(mx-mn))%6:mx===g?(b-r)/(mx-mn)+2:(r-g)/(mx-mn)+4;h*=60;if(h<0)h+=360}
+    L[i]=l;sl+=l;sl2+=l*l;ss+=s;const hr=h*Math.PI/180;hx+=Math.cos(hr)*s;hy+=Math.sin(hr)*s;
+    const c=cells[Math.floor(y/ch)*COLS+Math.floor(x/cw)];c.l+=l;c.s+=s;c.hx+=Math.cos(hr)*s;c.hy+=Math.sin(hr)*s;c.r+=r;c.g+=g;c.b+=b;
+  }
+  const n=N*N,mean=sl/n,std=Math.sqrt(Math.max(0,sl2/n-mean*mean)),sat=ss/n;
+  let hue=Math.atan2(hy,hx)*180/Math.PI;if(hue<0)hue+=360;
+  const M=64,k=N/M,G=new Float32Array(M*M);for(let y=0;y<N;y++)for(let x=0;x<N;x++)G[Math.floor(y/k)*M+Math.floor(x/k)]+=L[y*N+x]/(k*k);
+  let eTot=0;const ce=new Float32Array(ROWS*COLS),cx=new Float32Array(ROWS*COLS),cy=new Float32Array(ROWS*COLS);
+  for(let y=0;y<M-1;y++)for(let x=0;x<M-1;x++){const i=y*M+x,ex=Math.abs(G[i+1]-G[i]),ey=Math.abs(G[i+M]-G[i]),e=ex+ey,ci=Math.floor(y*k/ch)*COLS+Math.floor(x*k/cw);eTot+=e;ce[ci]+=e;cx[ci]+=ex;cy[ci]+=ey}
+  cells.forEach((c,i)=>{c.e=ce[i]*(k*k);c.ex=cx[i];c.ey=cy[i]});
+  const area=cw*ch;let mxE=0,mxD=0;
+  for(const c of cells){c.e/=area;c.l/=area;c.s/=area;c.r/=area;c.g/=area;c.b/=area;let h=Math.atan2(c.hy,c.hx)*180/Math.PI;c.h=h<0?h+360:h;c.dev=Math.abs(c.l-mean);mxE=Math.max(mxE,c.e);mxD=Math.max(mxD,c.dev)}
+  const r=rng(11);for(const c of cells)c.v=.6*c.e/(mxE||1)+.4*c.dev/(mxD||1)+r()*.015;
+  const cp=new Float32Array(N),rp=new Float32Array(N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){cp[x]+=L[y*N+x]/N;rp[y]+=L[y*N+x]/N}
+  const reg=(ac(cp)+ac(rp))/2,edge=clamp(eTot/((M-1)*(M-1))/.25);
+  const pink=clamp(sat*2.2)*clamp(1-Math.min(Math.abs(hue-335),360-Math.abs(hue-335))/60)*(mean>.45?1:.4);
+  // calibrated to the range found across our 24 Saigon textures
+  const nm=clamp((mean-.38)/.27),ns=clamp(sat/.4),nc=clamp((std*2.6-.19)/.59),nr=clamp((reg-.47)/.47);
+  const geo=clamp(.25*nr+.75*edge);
+  return{cells,mean:nm,std,sat:ns,hue,reg:nr,edge,geo,soft:1-geo,pink,contrast:nc};
+}
+function ac(p){const n=p.length;let m=0;for(const v of p)m+=v;m/=n;const q=p.map(v=>v-m);let v0=0;for(const v of q)v0+=v*v;if(v0<1e-6)return 0;let best=0;for(let lag=6;lag<100;lag++){let c=0;for(let i=0;i+lag<n;i++)c+=q[i]*q[i+lag];best=Math.max(best,c/(v0*(n-lag)/n))}return clamp(best)}
+
+function persona(a){
+  const w=[];
+  if(a.geo>.6)w.push('mechanical','rhythmic');else if(a.geo<.4)w.push('soft','drifting');else w.push('woven','steady');
+  if(a.pink>.35)w.push('bubbly');
+  if(a.mean<.2)w.push('deep','muffled');else if(a.mean>.75)w.push('bright');
+  if(a.sat>.45&&a.contrast>.5)w.push('loud','festive');
+  if(a.edge>.7)w.push('crunchy');
+  return w.slice(0,4).join(', ');
+}
+function params(a){
+  return{bpm:Math.round(72+a.mean*45+a.geo*40),decay:.09+a.soft*.85,swing:a.soft*.16,
+    ftype:a.geo>.55?'highpass':'lowpass',cut:a.geo>.55?150+a.edge*700:700+a.mean*3500+a.sat*1500,q:a.geo>.55?.8:1.5+a.pink*9,
+    wet:.08+a.soft*.45,spread:.15+a.sat*.6,base:(a.mean-.5)*6,bubble:a.pink>.35,density:.18+a.geo*.22};
+}
+function choose(a){
+  const tc=clamp((a.mean-.2)/.6*.7+a.sat*.3),tr=a.edge,td=a.contrast;
+  // stretch each want away from the middle, and let the strongest trait weigh most
+  const st=v=>clamp(.5+(v-.5)*1.7),T=[st(tc),st(tr),st(td)],W=T.map(v=>.4+Math.abs(v-.5)*3);
+  const sc=SOUNDS.map(s=>({s,d:Math.hypot((s.centN-T[0])*W[0],(s.rateN-T[1])*W[1],(s.dynN-T[2])*W[2])})).sort((x,y)=>x.d-y.d);
+  return sc.slice(0,ROWS).map(x=>x.s).sort((x,y)=>y.cent-x.cent);
+}
+function setActive(){const dens=P.density,vs=an.cells.map(c=>c.v).sort((x,y)=>y-x),th=vs[Math.max(0,Math.floor(vs.length*dens)-1)];active=an.cells.map(c=>c.v>=th);buildPattern()}
+let pal=[],glyphs=[];
+const lum=c=>.299*c[0]+.587*c[1]+.114*c[2];
+function buildPattern(){
+  const srt=an.cells.map((c,i)=>i).sort((a,b)=>an.cells[a].l-an.cells[b].l),q=srt.length/4;
+  pal=[0,1,2,3].map(k=>{let r=0,g=0,b=0;const ids=srt.slice(Math.round(k*q),Math.round((k+1)*q));for(const i of ids){r+=an.cells[i].r;g+=an.cells[i].g;b+=an.cells[i].b}return[r/ids.length*255,g/ids.length*255,b/ids.length*255]});
+  const raw=pal;
+  for(const c of an.cells){let best=0,bd=1e9;raw.forEach((p,k)=>{const d=(p[0]-c.r*255)**2+(p[1]-c.g*255)**2+(p[2]-c.b*255)**2;if(d<bd){bd=d;best=k}});c.pi=best}
+  pal=raw.map((c,k)=>vivid(c,[.13,.36,.6,.86][k]));
+  const av=an.cells.filter((c,i)=>active[i]).map(c=>c.v).sort((x,y)=>y-x),strong=av[Math.floor(av.length*.25)]??1;
+  glyphs=an.cells.map((c,i)=>{if(!active[i])return null;const r=c.ex/(c.ex+c.ey+1e-6);return r>.58?'v':r<.42?'h':c.v>=strong?'dia':'dot'});
+}
+function vivid(c,L){const r=c[0]/255,g=c[1]/255,b=c[2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,S=0;const l=(mx+mn)/2;
+  if(mx>mn){const d=mx-mn;S=d/(1-Math.abs(2*l-1));h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}
+  S=Math.min(.85,S*1.5+.06);const C=(1-Math.abs(2*L-1))*S,X=C*(1-Math.abs((h/60)%2-1)),m=L-C/2;
+  const [R,G,B]=h<60?[C,X,0]:h<120?[X,C,0]:h<180?[0,C,X]:h<240?[0,X,C]:h<300?[X,0,C]:[C,0,X];return[(R+m)*255,(G+m)*255,(B+m)*255]}
+const rgb=p=>`rgb(${p[0]|0},${p[1]|0},${p[2]|0})`;
+function drawPattern(g,W,H,col,reveal,flash){
+  const cw=W/COLS,ch=H/ROWS,light=lum(pal[3])>150?pal[3]:[243,234,223],dark=lum(pal[0])<70?pal[0]:[14,17,48];
+  g.fillStyle='#07081a';g.fillRect(0,0,W,H);
+  for(let j=0;j<ROWS;j++)for(let i=0;i<COLS;i++){
+    if(i>=reveal)continue;const c=an.cells[j*COLS+i],x=i*cw,y=j*ch;
+    g.fillStyle=rgb(pal[c.pi]);g.fillRect(x,y,cw+.5,ch+.5);
+    const gl=glyphs[j*COLS+i];if(!gl)continue;
+    const on=i===col,fg=on?'#ef8a5a':rgb(lum(pal[c.pi])<128?light:dark),pop=Math.min(1,(reveal-i)*1.5);
+    g.fillStyle=fg;g.save();g.translate(x+cw/2,y+ch/2);g.scale(pop,pop);
+    if(gl==='v'){const w=cw*.3,h=ch*.72;g.fillRect(-w/2,-h/2,w,h)}
+    else if(gl==='h'){const w=cw*1.02,h=Math.max(3,ch*.16);g.fillRect(-w/2,-h/2,w,h)}
+    else if(gl==='dia'){const r=Math.min(cw,ch)*.46;g.beginPath();g.moveTo(0,-r);g.lineTo(r,0);g.lineTo(0,r);g.lineTo(-r,0);g.closePath();g.fill()}
+    else{g.beginPath();g.arc(0,0,Math.min(cw,ch)*.17,0,7);g.fill()}
+    g.restore();
+    if(flash&&flash.has(j*COLS+i)){g.strokeStyle='#7fd6c8';g.lineWidth=Math.max(2,W/220);g.strokeRect(x+2,y+2,cw-4,ch-4)}
+  }
+  g.globalAlpha=.10;g.fillStyle='#000';for(let y=0;y<H;y+=Math.max(3,H/160))g.fillRect(0,y,W,Math.max(1,H/640));g.globalAlpha=1;
+  if(col>=0&&reveal>=COLS){g.fillStyle='rgba(239,138,90,.16)';g.fillRect(col*cw,0,cw,H)}
+}
+
+/* ---------- render readouts ---------- */
+function show(){
+  $('#texName').textContent=cur.name;$('#texOrigin').textContent=cur.origin||'';
+  $('#persona').textContent=persona(an);
+  const nums=[['regularity',an.reg],['edges',an.edge],['brightness',an.mean],['colour',an.sat],['contrast',an.contrast],['tempo',P.bpm]];
+  $('#nums').innerHTML=nums.map(([k,v])=>`<div><b>${k==='tempo'?v:v.toFixed(3)}</b><span>${k}${k==='tempo'?' bpm':''}</span></div>`).join('');
+  const kept=new Map(favs.map((s,i)=>[s.id,i+1]));
+  const ul=$('#snd'),ul2=$('#snd2');ul.textContent='';ul2.textContent='';
+  const row=(s,k)=>{const li=document.createElement('li');li.className=k?'kept':'out';
+    const i=document.createElement('i');i.textContent=k||'×';const sp=document.createElement('span');sp.textContent=s.name;const em=document.createElement('em');em.textContent=(k?'voice '+k+' · ':'')+s.by;
+    li.append(i,sp,em);li.onclick=()=>audition(s);return li};
+  favs.forEach((s,i)=>ul.append(row(s,i+1)));
+  SOUNDS.filter(s=>!kept.has(s.id)).forEach(s=>ul2.append(row(s,0)));
+  $('#outCount').textContent=(SOUNDS.length-favs.length)+' recordings filtered out';
+  document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c.dataset.id===cur.id));
+}
+
+const dec=new OfflineAudioContext(1,1,SR),pending={};
+function loadBuf(s){if(BUFS[s.id])return Promise.resolve(BUFS[s.id]);return pending[s.id]||(pending[s.id]=fetch('s/'+s.id+'.mp3').then(r=>r.arrayBuffer()).then(ab=>dec.decodeAudioData(ab)).then(b=>BUFS[s.id]=b))}
+const loadFavs=()=>Promise.all(favs.map(loadBuf));
+const favsReady=()=>favs.length&&favs.every(s=>BUFS[s.id]);
+async function setTexture(t){
+  if(!t.img){t.img=t.draw?mk(t.draw,t.amt):await loadImg(t.src)}
+  cur=t;
+  an=analyse();P=params(an);
+  $('#bpm').textContent=P.bpm;
+  if(SOUNDS.length){favs=choose(an);loadFavs().catch(e=>say('Could not load a recording: '+e.message))}
+  setActive();show();revealAt=performance.now();if(!playing){$('#play').disabled=true;say('Reading its pattern…')}
+}
+
+/* ---------- texture canvas ---------- */
+const tc=$('#tex'),tg=tc.getContext('2d');let lastHit=null,curCol=-1,revealAt=0,reveal=COLS,flash=new Map();
+const pc=$('#pat'),pg=pc.getContext('2d');const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const disp=document.createElement('canvas');disp.width=disp.height=640;let dispFor=null;
+function drawTex(){
+  const W=tc.width;if(dispFor!==cur){const dg=disp.getContext('2d');dg.clearRect(0,0,W,W);cover(dg,cur.img,W,W);dispFor=cur}tg.clearRect(0,0,W,W);tg.drawImage(disp,0,0);
+  const cw=W/COLS,ch=W/ROWS;tg.fillStyle='rgba(8,9,26,.28)';tg.fillRect(0,0,W,W);
+  tg.strokeStyle='rgba(243,234,223,.18)';tg.lineWidth=1;
+  for(let i=1;i<COLS;i++){tg.beginPath();tg.moveTo(i*cw,0);tg.lineTo(i*cw,W);tg.stroke()}
+  for(let j=1;j<ROWS;j++){tg.beginPath();tg.moveTo(0,j*ch);tg.lineTo(W,j*ch);tg.stroke()}
+  if(reveal<COLS){const x=reveal*cw;tg.fillStyle='rgba(239,138,90,.35)';tg.fillRect(x-cw,0,cw,W);tg.fillStyle='#ef8a5a';tg.fillRect(x-2,0,4,W)}
+  if(lastHit){const x=(lastHit.col+.5)*cw,y=(lastHit.row+.5)*ch,R=W*.11;tg.save();tg.beginPath();tg.arc(x,y,R,0,7);tg.clip();
+    tg.drawImage(disp,x-R/2.4,y-R/2.4,R/1.2,R/1.2,x-R,y-R,R*2,R*2);tg.restore();tg.strokeStyle='#7fd6c8';tg.lineWidth=3;tg.beginPath();tg.arc(x,y,R,0,7);tg.stroke()}
+}
+
+/* ---------- score canvas ---------- */
+const sc=$('#score'),sg=sc.getContext('2d');let strokes=[];
+function sizeScore(){const r=sc.getBoundingClientRect(),d=devicePixelRatio||1;sc.width=Math.max(1,r.width*d);sc.height=Math.max(1,r.height*d)}
+const ro=new ResizeObserver(sizeScore);ro.observe(sc);
+function rowY(row,H){const d=devicePixelRatio||1,top=Math.max(H*.1,46*d),h=(H*.95-top)/ROWS;return top+h*(row+.5)}
+function drawScore(now){
+  const W=sc.width,H=sc.height,d=devicePixelRatio||1;sg.clearRect(0,0,W,H);
+  sg.strokeStyle='rgba(127,214,200,.22)';sg.lineWidth=1*d;
+  for(let j=0;j<ROWS;j++){const y=rowY(j,H);sg.beginPath();sg.moveTo(W*.04,y);sg.lineTo(W*.96,y);sg.stroke()}
+  sg.fillStyle='rgba(243,234,223,.5)';sg.font=`500 ${11*d}px "Instrument Sans",system-ui,sans-serif`;
+  if(curCol>=0){const x=W*.04+(curCol+.5)/COLS*W*.92;sg.strokeStyle='rgba(239,138,90,.5)';sg.beginPath();sg.moveTo(x,0);sg.lineTo(x,H);sg.stroke()}
+  strokes=strokes.filter(s=>now-s.born<4.5);
+  for(const s of strokes){const age=(now-s.born)/4.5,a=1-age;squiggle(sg,s,W,H,d,a)}
+  sg.font=`500 ${11*d}px "Instrument Sans",system-ui,sans-serif`;
+  favs.forEach((s,j)=>{const t=s.name.slice(0,28),y=rowY(j,H)-8*d,w=sg.measureText(t).width;sg.fillStyle='rgba(7,8,26,.82)';sg.fillRect(W*.04-4*d,y-11*d,w+8*d,15*d);sg.fillStyle='rgba(243,234,223,.75)';sg.fillText(t,W*.04,y)});
+}
+function squiggle(g,s,W,H,d,a){
+  const x=W*.04+(s.col+.5)/COLS*W*.92,y=rowY(s.row,H),len=Math.max(12*d,Math.min((30+s.dur*160)*d,W*.97-x-22*d));let amp=(6+s.vel*14)*d;
+  if(s.gl==='dot'){g.fillStyle=`rgba(${s.c},${a})`;g.beginPath();g.arc(x,y,(4+s.vel*5)*d,0,7);g.fill();g.strokeStyle=`rgba(127,214,200,${a})`;g.lineWidth=1.5*d;g.stroke();return}
+  if(s.gl==='h')amp*=.25;else if(s.gl==='v')amp*=1.5;else if(s.gl==='dia')amp*=1.1;
+  const grd=g.createLinearGradient(x,y-amp,x+len,y+amp);grd.addColorStop(0,`rgba(${s.c},${a})`);grd.addColorStop(.5,`rgba(239,138,90,${a})`);grd.addColorStop(1,`rgba(127,214,200,${a})`);
+  g.lineCap='round';g.strokeStyle=grd;g.lineWidth=(4+s.vel*9)*d;g.beginPath();g.moveTo(x,y);
+  const k=s.seed;g.bezierCurveTo(x+len*.3,y-amp*(1+k),x+len*.55,y+amp*(1.4-k),x+len,y-amp*k*.6);g.stroke();
+  g.strokeStyle=`rgba(255,255,255,${a*.55})`;g.lineWidth=1.6*d;g.stroke();
+  g.fillStyle=`rgba(243,234,223,${a})`;g.font=`600 ${10*d}px "Instrument Sans",system-ui,sans-serif`;g.fillText(s.vel.toFixed(1),x+len+4*d,y-amp*.4);
+}
+
+/* ---------- audio ---------- */
+let ac0=null,chain=null,playing=false,step=0,nextT=0,timer=null,queue=[];
+function impulse(c,sec){const n=Math.floor(c.sampleRate*sec),b=c.createBuffer(2,n,c.sampleRate);for(let ch=0;ch<2;ch++){const x=b.getChannelData(ch);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)}return b}
+function buildChain(c,out){const m=c.createGain();m.gain.value=.85;const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;m.connect(comp).connect(out);const dry=c.createGain();dry.connect(m);const conv=c.createConvolver();conv.buffer=impulse(c,2.4);const wet=c.createGain();wet.gain.value=P.wet;const send=c.createGain();send.connect(conv).connect(wet).connect(m);return{m,dry,send,wet}}
+function stepDur(){return 60/P.bpm/4}
+function hit(c,ch,t,row,col,vis){
+  const s=favs[row];if(!s)return;const buf=BUFS[s.id];if(!buf)return;
+  const cell=an.cells[row*COLS+col],gl=glyphs[row*COLS+col]||'dot';let vel=clamp(.35+cell.v*.6),dur=P.decay*(.6+cell.v*.8);
+  const idx=(Math.floor(cell.l*7)+row*2+col)%SCALE.length;let semi=P.base+(SCALE[idx]-7)*P.spread;
+  if(gl==='v'){dur*=.55;vel=clamp(vel+.08)}else if(gl==='h'){dur=Math.min(2.5,dur*2.2+stepDur());vel=clamp(vel-.08)}else if(gl==='dia'){vel=clamp(vel+.18);semi+=5}else{vel*=.55;semi-=7;dur*=.7}
+  const rate=Math.pow(2,semi/12);
+  const ons=s.ons.length?s.ons:[0],off=Math.max(0,ons[(col*5+row*3)%ons.length]-.012);
+  const src=c.createBufferSource();src.buffer=buf;src.playbackRate.setValueAtTime(rate,t);if(P.bubble&&gl!=='h')src.playbackRate.linearRampToValueAtTime(rate*1.3,t+dur);
+  const f=c.createBiquadFilter();f.type=P.ftype;f.frequency.value=P.cut;f.Q.value=P.q;
+  const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vel,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+  const p=c.createStereoPanner();p.pan.value=(col/(COLS-1)*2-1)*.7;
+  src.connect(f).connect(g).connect(p);p.connect(ch.dry);p.connect(ch.send);
+  src.start(t,Math.min(off,Math.max(0,buf.duration-.06)),dur+.05);
+  if(vis)queue.push({t,row,col,vel,dur,gl,c:`${Math.round(cell.r*255)},${Math.round(cell.g*255)},${Math.round(cell.b*255)}`,seed:Math.random()});
+}
+function doStep(c,ch,t,s,vis){const col=s%COLS,tt=t+(col%2?P.swing*stepDur():0);if(vis)queue.push({t:tt,col,mark:1});for(let r=0;r<ROWS;r++)if(active[r*COLS+col])hit(c,ch,tt,r,col,vis)}
+function tick(){while(nextT<ac0.currentTime+.12){doStep(ac0,chain,nextT,step,true);nextT+=stepDur();step++}}
+async function start(){
+  if(!ac0)ac0=new AudioContext({sampleRate:SR});await ac0.resume();
+  chain=buildChain(ac0,ac0.destination);step=0;nextT=ac0.currentTime+.06;timer=setInterval(tick,25);playing=true;$('#play').textContent='Stop';say('Playing the pattern.')
+}
+function stop(){clearInterval(timer);playing=false;queue=[];curCol=-1;if(chain){const m=chain.m;m.gain.setTargetAtTime(0,ac0.currentTime,.05);setTimeout(()=>m.disconnect(),400)}$('#play').textContent='Translate to sound'}
+let aud=null;
+async function audition(s){if(!ac0)ac0=new AudioContext({sampleRate:SR});await ac0.resume();if(aud)try{aud.stop()}catch(e){}const b=await loadBuf(s);aud=ac0.createBufferSource();aud.buffer=b;const g=ac0.createGain();g.gain.value=.8;aud.connect(g).connect(ac0.destination);aud.start(0,0,Math.min(6,b.duration));say('Raw recording: '+s.name)}
+
+function loop(){try{loopBody()}catch(e){}requestAnimationFrame(loop)}
+function loopBody(){
+  const now=ac0?ac0.currentTime:0;let changed=false;
+  while(queue.length&&queue[0].t<=now){const e=queue.shift();if(e.mark){curCol=e.col;changed=true}else{e.born=now;strokes.push(e);lastHit=e;flash.set(e.row*COLS+e.col,now);changed=true}}
+  for(const[k,t]of flash)if(now-t>.18)flash.delete(k);
+  const was=reveal;reveal=REDUCE?COLS:Math.min(COLS,(performance.now()-revealAt)/1400*COLS);
+  if(!playing&&$('#play').disabled&&reveal>=COLS&&favsReady()){$('#play').disabled=false;$('#play').textContent='Translate to sound';say('Pattern ready. Press Translate to sound.')}
+  if(cur&&an){drawTex();drawPattern(pg,pc.width,pc.height,playing?curCol:-1,reveal,flash)}
+  drawScore(now);
+}
+
+/* ---------- export ---------- */
+let dl=null,db=null;
+async function renderBuffer(sec){
+  const oc=new OfflineAudioContext(2,SR*sec,SR),ch=buildChain(oc,oc.destination);
+  let t=.05,s=0;const sd=stepDur();while(t<sec-1.5){doStep(oc,ch,t,s,false);t+=sd;s++}
+  ch.m.gain.setValueAtTime(.85,sec-1.5);ch.m.gain.linearRampToValueAtTime(0,sec-.1);
+  return oc.startRendering();
+}
+function loadScript(u){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.append(s)})}
+async function toMp3(buf){
+  if(!window.lamejs)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js');
+  const enc=new lamejs.Mp3Encoder(2,SR,192),L=buf.getChannelData(0),R=buf.getChannelData(1),parts=[],B=1152;
+  const i16=x=>{const o=new Int16Array(x.length);for(let i=0;i<x.length;i++)o[i]=Math.max(-1,Math.min(1,x[i]))*32767;return o};
+  const l=i16(L),r=i16(R);
+  for(let i=0;i<l.length;i+=B){const m=enc.encodeBuffer(l.subarray(i,i+B),r.subarray(i,i+B));if(m.length)parts.push(m);if(i%(B*400)===0){say(`Encoding… ${Math.round(i/l.length*100)}%`);await new Promise(z=>setTimeout(z))}}
+  const e=enc.flush();if(e.length)parts.push(e);return new Blob(parts,{type:'audio/mpeg'});
+}
+const slug=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^A-Za-z0-9]+/g,' ').trim().replace(/ /g,'_')||'texture';
+async function save(filename,data){if(!dl){const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();say('Saved '+filename);return}try{await dl.save({filename,data});say('Saved '+filename)}catch(e){say(e&&e.code==='declined'?'Save cancelled.':'Could not save: '+(e&&e.message||e))}}
+$('#expSound').onclick=async()=>{const sec=+$('#len').value,b=$('#expSound');b.disabled=true;try{await loadFavs();say('Rendering '+sec+' s of sound…');const buf=await renderBuffer(sec);const mp3=await toMp3(buf);await save(`${slug(cur.name)}_translation_${sec}s.mp3`,mp3)}catch(e){say('Export failed: '+e.message)}b.disabled=false};
+$('#expCard').onclick=async()=>{
+  const W=1920,H=1080,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.fillStyle='#ef8a5a';g.fillRect(0,0,W,H);cover2(g,cur.img,40,40,450,450);
+  g.save();g.translate(40,510);drawPattern(g,450,450,-1,COLS,null);g.restore();
+  g.fillStyle='#1a1020';g.font='700 20px "Instrument Sans",system-ui,sans-serif';g.fillText('→',498,268);g.fillText('↓',255,503);
+  g.fillStyle='#07081a';g.fillRect(530,40,1350,920);
+  const fake=[];for(let j=0;j<ROWS;j++)for(let i=0;i<COLS;i++)if(active[j*COLS+i]){const cell=an.cells[j*COLS+i];fake.push({gl:glyphs[j*COLS+i],row:j,col:i,vel:clamp(.35+cell.v*.6),dur:P.decay*(.6+cell.v*.8),c:`${Math.round(cell.r*255)},${Math.round(cell.g*255)},${Math.round(cell.b*255)}`,seed:((i*7+j*3)%10)/10})}
+  g.save();g.translate(530,40);g.strokeStyle='rgba(127,214,200,.25)';for(let j=0;j<ROWS;j++){const y=rowY(j,920);g.beginPath();g.moveTo(54,y);g.lineTo(1296,y);g.stroke()}
+  g.fillStyle='rgba(243,234,223,.6)';g.font='500 15px "Instrument Sans",system-ui,sans-serif';favs.forEach((s,j)=>g.fillText(s.name,54,rowY(j,920)-12));
+  for(const s of fake)squiggle(g,s,1350,920,1,.9);g.restore();
+  g.fillStyle='#1a1020';g.font='700 40px "Instrument Sans",system-ui,sans-serif';g.fillText(cur.name,40,1030);g.font='600 22px "Instrument Sans",system-ui,sans-serif';g.fillText(persona(an)+'  ·  '+P.bpm+' bpm  ·  Alien Signal II',530,1030);
+  c.toBlob(b=>save(`${slug(cur.name)}_card.png`,b),'image/png');
+};
+$('#expPat').onclick=()=>{const c=document.createElement('canvas');c.width=c.height=1600;drawPattern(c.getContext('2d'),1600,1600,-1,COLS,null);c.toBlob(b=>save(`${slug(cur.name)}_pattern.png`,b),'image/png')};
+function cover2(g,img,x,y,w,h){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.translate(x,y);cover(g,img,w,h);g.restore()}
+
+/* ---------- archive ---------- */
+const grid=$('#grid');let shared=[];
+function card(t){const b=document.createElement('button');b.className='card';b.dataset.id=t.id;
+  let im;if(t.src){im=document.createElement('img');im.src=t.src;im.alt=''}else{im=document.createElement('canvas');im.width=im.height=200;const g=im.getContext('2d');if(!t.img)t.img=mk(t.draw,t.amt);cover(g,t.img,200,200)}
+  const d=document.createElement('div'),bb=document.createElement('b'),sp=document.createElement('span');bb.textContent=t.name;sp.textContent=t.origin||'';d.append(bb,sp);b.append(im,d);
+  b.onclick=async()=>{await setTexture(t);if(t.note)say(t.note);document.getElementById('translator').scrollIntoView({behavior:'smooth'})};return b}
+function renderGrid(){grid.textContent='';PRE.forEach(t=>grid.append(card(t)));shared.forEach(t=>grid.append(card(t)));if(cur)document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c.dataset.id===cur.id))}
+
+$('#toArchive').onclick=()=>{if(!db){say('The shared archive is not available in this view.');return}$('#fName').value=cur.id.startsWith('u-')?cur.name:'';$('#fOrigin').value=cur.id.startsWith('u-')?'':cur.origin||'';$('#fNote').value='';$('#dlg').classList.add('open');$('#fName').focus()};
+$('#dlgCancel').onclick=()=>$('#dlg').classList.remove('open');
+$('#dlgForm').onsubmit=async e=>{e.preventDefault();$('#dlg').classList.remove('open');
+  const c=document.createElement('canvas');c.width=c.height=320;cover(c.getContext('2d'),cur.img,320,320);
+  const id='t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const doc={name:$('#fName').value.trim().slice(0,60),origin:$('#fOrigin').value.trim().slice(0,80),note:$('#fNote').value.trim().slice(0,240),thumb:c.toDataURL('image/jpeg',.82),persona:persona(an),created:Date.now()};
+  try{await db.doc('textures/'+id).set(doc);say('Added to the archive.')}catch(err){say('Could not add: '+(err&&err.message||err))}};
+
+/* ---------- upload ---------- */
+async function useFile(f){
+  if(!f)return;say('Reading '+f.name+'…');
+  let img=null;
+  try{img=await loadImg(URL.createObjectURL(f))}catch(e){try{img=await createImageBitmap(f)}catch(e2){}}
+  if(!img&&(/hei[cf]$/i.test(f.name)||/hei[cf]/i.test(f.type))){try{say('Converting HEIC photo…');if(!window.heic2any)await loadScript('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js');let out=await heic2any({blob:f,toType:'image/jpeg',quality:.85});if(Array.isArray(out))out=out[0];img=await loadImg(URL.createObjectURL(out))}catch(e3){}}
+  if(!img){say(/hei[cf]$/i.test(f.name)||/hei[cf]/i.test(f.type)?'This photo is in HEIC format, which this browser cannot open. Export it as JPG or PNG (or take a screenshot of it) and try again.':'Could not open '+f.name+'. Try a JPG or PNG image.');return}
+  const name=f.name.replace(/\.[^.]+$/,'').slice(0,40)||'Saigon texture';
+  await setTexture({id:'u-'+Date.now(),name,origin:'Your upload · Saigon',img});
+}
+$('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';useFile(f).catch(err=>say('Could not read that image: '+err.message))};
+const tp=$('#texPane');tp.addEventListener('dragover',e=>{e.preventDefault();tp.classList.add('over')});tp.addEventListener('dragleave',()=>tp.classList.remove('over'));tp.addEventListener('drop',e=>{e.preventDefault();tp.classList.remove('over');useFile(e.dataTransfer.files[0])});
+
+$('#play').onclick=()=>playing?stop():start();
+
+/* ---------- boot ---------- */
+(async()=>{
+  renderGrid();await setTexture(PRE[0]);sizeScore();requestAnimationFrame(loop);
+  try{
+    SOUNDS=await (await fetch('s/sounds.json')).json();
+    favs=choose(an);show();say('Loading the recordings this texture chose…');await loadFavs();
+  }catch(e){say('Could not load the recordings: '+e.message)}
+  if(!window.claude)$('#toArchive').hidden=true;
+  try{if(window.claude){dl=await window.claude.use('downloads')}}catch(e){}
+  try{if(window.claude){db=await window.claude.use('db');if(db){
+    let got=false;const to=setTimeout(()=>{if(!got)$('#archNote').textContent+=' (Shared archive is slow to load.)'},10000);
+    db.collection('textures').orderBy('created','desc').limit(60).onSnapshot(snap=>{got=true;clearTimeout(to);
+      shared=snap.docs.map(d=>{const v=d.data();return{id:'db-'+d.id,name:String(v.name||'Untitled'),origin:String(v.origin||''),note:String(v.note||''),src:typeof v.thumb==='string'&&v.thumb.startsWith('data:image/')?v.thumb:''}}).filter(t=>t.src);renderGrid()},()=>{got=true;clearTimeout(to)})}}}catch(e){}
+})();
+}
+</script>
+</body>
+</html>
