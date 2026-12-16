@@ -112,7 +112,7 @@ button:disabled{opacity:.45;cursor:default}
 .read{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,40px)}
 .read h2{font-size:26px;margin-bottom:8px}
 .persona{font-size:clamp(22px,2.6vw,30px);font-weight:600;color:var(--acc);margin:4px 0 18px;line-height:1.2}
-.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .nums div{background:var(--panel);border-radius:12px;padding:12px 14px}
 .nums b{display:block;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
 .nums span{font-size:13px;color:var(--muted)}
@@ -193,13 +193,13 @@ footer{border-top:1px solid var(--line);padding-block:20px 32px;font-size:13px;c
   </div>
   <div class="map" id="map"></div>
 </div></section>
-<footer><div class="wrap">Alien Signal II · NTNU × RMIT · Recordings by Aly, Bảo Châu, Casper, Selene, Tina and the first field set; textures photographed in and around Tân Định market, December 2026.</div></footer>
+<footer><div class="wrap">Alien Signal II · NTNU × RMIT · Recordings by Pun, Aly, Bảo Châu, Casper, Selene and Tina; textures photographed in and around Tân Định market, December 2026.</div></footer>
 
 <script>
 {
 const $=s=>document.querySelector(s);
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
-const ANG=[.4,.75];
+const ANG=[.4,.75],RGH=[.008,.06];
 const COLS=32,VOICES=8,BANDS=3,ROWS=VOICES*BANDS,STEPS=COLS*BANDS,N=256,SR=44100;
 const SCALE=[0,3,5,7,10,12,15,17];
 const statusEl=$('#status');
@@ -208,11 +208,10 @@ const say=t=>{statusEl.textContent=t};
 $('#map').innerHTML=[
  ['Warm ↔ cold colours','Rhythm: warm textures fill the beat with quick repeats; cold ones only play on the beat'],
  ['Geometric ↔ curvy shapes','Sharp, straight sounds with exact timing ↔ soft, bubbly sounds that glide upward and swing'],
- ['Sheer ↔ thick','Quiet and sparse with few voices ↔ dense, all 8 voices, over a bed of street noise'],
- ['▮ Bar (vertical edges)','A short, sharp hit'],
- ['▬ Line (horizontal edges)','A long held sound'],
- ['◆ Diamond (strong edges both ways)','A loud accent, pitched up'],
- ['● Dot (faint edges)','A quiet ghost note, pitched down'],
+ ['✦ Sparkle (small bright points)','High tings sprinkled over the music, at the exact squares where the light catches'],
+ ['Repeat of the pattern','A riff: the music repeats after as many steps as the pattern does'],
+ ['Depth of space','Close-up sounds dry and near; a deep aisle or hall echoes'],
+ ['▮ ▬ ◆ ● Marks','Short hit · long held sound · loud accent · quiet ghost note'],
 ].map(r=>`<div><span>${r[0]}</span><i>→</i><span>${r[1]}</span></div>`).join('');
 
 /* ---------- procedural textures from our research ---------- */
@@ -220,30 +219,30 @@ function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t
 function weave(g,S,amt){const d=g.getImageData(0,0,S,S),p=d.data,r=rng(7);for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=(y*S+x)*4,k=((x>>1)+(y>>1))%2?amt:-amt,n=(r()-.5)*amt*1.4+k;p[i]+=n;p[i+1]+=n;p[i+2]+=n}g.putImageData(d,0,0)}
 function mk(draw,amt=14){const S=512,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');draw(g,S);weave(g,S,amt);return c}
 const PRE=[
- {id:'p-tandinh-01',name:'Tân Định fabric no.1',origin:'Copper and indigo pinwheels on brushed cotton',src:'tex/tandinh-01.jpg',thick:0.7,geo:0.85},
- {id:'p-6864',name:'Embroidered lace',origin:'Fabric stall, Tân Định market',src:'tex/6864.jpg',thick:0.3,geo:0.15},
- {id:'p-6865',name:'Sequin fabrics',origin:'Fabric stall, Tân Định market',src:'tex/6865.jpg',thick:0.25,geo:0.3},
- {id:'p-6866',name:'Folded fabric bolts',origin:'Fabric stall, Tân Định market',src:'tex/6866.jpg',thick:0.9,geo:0.8},
- {id:'p-6816',name:'Fabric aisle',origin:'Tân Định market',src:'tex/6816.jpg',thick:0.85,geo:0.55},
- {id:'p-6857',name:'Fabric hall under flags',origin:'Tân Định market',src:'tex/6857.jpg',thick:0.75,geo:0.5},
- {id:'p-6817',name:'Market hall and stalls',origin:'Tân Định market',src:'tex/6817.jpg',thick:0.8,geo:0.55},
- {id:'p-6818',name:'Dried goods stall',origin:'Tân Định market',src:'tex/6818.jpg',thick:0.6,geo:0.3},
- {id:'p-6873',name:'Wall of shoes',origin:'Tân Định market',src:'tex/6873.jpg',thick:0.95,geo:0.4},
- {id:'p-6854',name:'Clock repair kiosk',origin:'Tân Định market',src:'tex/6854.jpg',thick:0.55,geo:0.45},
- {id:'p-6868',name:'Steel roof trusses',origin:'Tân Định market',src:'tex/6868.jpg',thick:0.35,geo:0.9},
- {id:'p-6858',name:'Worn floor tiles',origin:'Tân Định market',src:'tex/6858.jpg',thick:0.6,geo:0.85},
- {id:'p-6867',name:'Blue tarp',origin:'Saigon street',src:'tex/6867.jpg',thick:0.9,geo:0.2},
- {id:'p-6869',name:'Striped tarp',origin:'Saigon street',src:'tex/6869.jpg',thick:0.5,geo:0.65},
- {id:'p-6827',name:'Terrazzo pavement',origin:'Saigon street',src:'tex/6827.jpg',thick:0.85,geo:0.7},
- {id:'p-6829',name:'Church gate ironwork',origin:'Tân Định church',src:'tex/6829.jpg',thick:0.2,geo:0.5},
- {id:'p-6833',name:'Pink church and tea umbrella',origin:'Tân Định church',src:'tex/6833.jpg',thick:0.7,geo:0.45},
- {id:'p-6834',name:'Pink church wall',origin:'Tân Định church',src:'tex/6834.jpg',thick:1,geo:0.6},
- {id:'p-6823',name:'Mossy wall with graffiti',origin:'Saigon alley',src:'tex/6823.jpg',thick:0.9,geo:0.3},
- {id:'p-6879',name:'Peeling blue wall',origin:'Saigon alley',src:'tex/6879.jpg',thick:0.8,geo:0.15},
- {id:'p-6826',name:'Pillar and green gate',origin:'Saigon alley',src:'tex/6826.jpg',thick:0.65,geo:0.85},
- {id:'p-6876',name:'Painted wall stripe',origin:'Saigon alley',src:'tex/6876.jpg',thick:0.95,geo:0.8},
- {id:'p-6855',name:'Marble wall',origin:'Saigon',src:'tex/6855.jpg',thick:0.6,geo:0.25},
- {id:'p-6820',name:'Iron frames and cables',origin:'Saigon alley',src:'tex/6820.jpg',thick:0.15,geo:0.75}
+ {id:'p-tandinh-01',name:'Tân Định fabric no.1',origin:'Copper and indigo pinwheels on brushed cotton',src:'tex/tandinh-01.jpg',geo:0.85,depth:0,rep:6},
+ {id:'p-6864',name:'Embroidered lace',origin:'Fabric stall, Tân Định market',src:'tex/6864.jpg',geo:0.15,depth:0.1,rep:0},
+ {id:'p-6865',name:'Sequin fabrics',origin:'Fabric stall, Tân Định market',src:'tex/6865.jpg',geo:0.3,depth:0.1,rep:0},
+ {id:'p-6866',name:'Folded fabric bolts',origin:'Fabric stall, Tân Định market',src:'tex/6866.jpg',geo:0.8,depth:0.15,rep:0},
+ {id:'p-6816',name:'Fabric aisle',origin:'Tân Định market',src:'tex/6816.jpg',geo:0.55,depth:1,rep:0},
+ {id:'p-6857',name:'Fabric hall under flags',origin:'Tân Định market',src:'tex/6857.jpg',geo:0.5,depth:0.95,rep:10},
+ {id:'p-6817',name:'Market hall and stalls',origin:'Tân Định market',src:'tex/6817.jpg',geo:0.55,depth:1,rep:0},
+ {id:'p-6818',name:'Dried goods stall',origin:'Tân Định market',src:'tex/6818.jpg',geo:0.3,depth:0.6,rep:0},
+ {id:'p-6873',name:'Wall of shoes',origin:'Tân Định market',src:'tex/6873.jpg',geo:0.4,depth:0.4,rep:4},
+ {id:'p-6854',name:'Clock repair kiosk',origin:'Tân Định market',src:'tex/6854.jpg',geo:0.45,depth:0.2,rep:8},
+ {id:'p-6868',name:'Steel roof trusses',origin:'Tân Định market',src:'tex/6868.jpg',geo:0.9,depth:0.7,rep:8},
+ {id:'p-6858',name:'Worn floor tiles',origin:'Tân Định market',src:'tex/6858.jpg',geo:0.85,depth:0.85,rep:8},
+ {id:'p-6867',name:'Blue tarp',origin:'Saigon street',src:'tex/6867.jpg',geo:0.2,depth:0.05,rep:0},
+ {id:'p-6869',name:'Striped tarp',origin:'Saigon street',src:'tex/6869.jpg',geo:0.65,depth:0.05,rep:0},
+ {id:'p-6827',name:'Terrazzo pavement',origin:'Saigon street',src:'tex/6827.jpg',geo:0.7,depth:0.1,rep:8},
+ {id:'p-6829',name:'Church gate ironwork',origin:'Tân Định church',src:'tex/6829.jpg',geo:0.5,depth:0.5,rep:3},
+ {id:'p-6833',name:'Pink church and tea umbrella',origin:'Tân Định church',src:'tex/6833.jpg',geo:0.45,depth:0.55,rep:0},
+ {id:'p-6834',name:'Pink church wall',origin:'Tân Định church',src:'tex/6834.jpg',geo:0.6,depth:0,rep:0},
+ {id:'p-6823',name:'Mossy wall with graffiti',origin:'Saigon alley',src:'tex/6823.jpg',geo:0.3,depth:0.2,rep:0},
+ {id:'p-6879',name:'Peeling blue wall',origin:'Saigon alley',src:'tex/6879.jpg',geo:0.15,depth:0.1,rep:0},
+ {id:'p-6826',name:'Pillar and green gate',origin:'Saigon alley',src:'tex/6826.jpg',geo:0.85,depth:0.3,rep:0},
+ {id:'p-6876',name:'Painted wall stripe',origin:'Saigon alley',src:'tex/6876.jpg',geo:0.8,depth:0,rep:0},
+ {id:'p-6855',name:'Marble wall',origin:'Saigon',src:'tex/6855.jpg',geo:0.25,depth:0.1,rep:0},
+ {id:'p-6820',name:'Iron frames and cables',origin:'Saigon alley',src:'tex/6820.jpg',geo:0.75,depth:0.6,rep:0}
 ];
 function dia(g,x,y,r,c){g.fillStyle=c;g.beginPath();g.moveTo(x,y-r);g.lineTo(x+r,y);g.lineTo(x,y+r);g.lineTo(x-r,y);g.closePath();g.fill()}
 function sq(g,x,y,r,a){g.save();g.translate(x,y);g.rotate(a);g.fillRect(-r,-r,r*2,r*2);g.restore()}
@@ -259,12 +258,12 @@ function loadImg(src){return new Promise((ok,no)=>{const i=new Image();i.onload=
 function analyse(){
   wg.clearRect(0,0,N,N);cover(wg,cur.img,N,N);
   const d=wg.getImageData(0,0,N,N).data,L=new Float32Array(N*N);
-  let sl=0,sl2=0,ss=0,hx=0,hy=0,ws=0;
+  let sl=0,sl2=0,ss=0,hx=0,hy=0,ws=0;const hb=new Float32Array(12);
   const cw=N/COLS,ch=N/ROWS,cells=[];for(let i=0;i<ROWS*COLS;i++)cells.push({e:0,l:0,s:0,hx:0,hy:0,r:0,g:0,b:0});
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){
     const i=y*N+x,r=d[i*4]/255,g=d[i*4+1]/255,b=d[i*4+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=.299*r+.587*g+.114*b,s=mx?(mx-mn)/mx:0;
     let h=0;if(mx>mn){h=mx===r?((g-b)/(mx-mn))%6:mx===g?(b-r)/(mx-mn)+2:(r-g)/(mx-mn)+4;h*=60;if(h<0)h+=360}
-    L[i]=l;sl+=l;sl2+=l*l;ss+=s;ws+=Math.cos((h-30)*Math.PI/180)*s;const hr=h*Math.PI/180;hx+=Math.cos(hr)*s;hy+=Math.sin(hr)*s;
+    L[i]=l;sl+=l;sl2+=l*l;ss+=s;ws+=Math.cos((h-30)*Math.PI/180)*s;if(s>.25&&l>.12)hb[Math.floor(h/30)%12]+=1;const hr=h*Math.PI/180;hx+=Math.cos(hr)*s;hy+=Math.sin(hr)*s;
     const c=cells[Math.floor(y/ch)*COLS+Math.floor(x/cw)];c.l+=l;c.s+=s;c.hx+=Math.cos(hr)*s;c.hy+=Math.sin(hr)*s;c.r+=r;c.g+=g;c.b+=b;
   }
   const n=N*N,mean=sl/n,std=Math.sqrt(Math.max(0,sl2/n-mean*mean)),sat=ss/n;
@@ -293,9 +292,24 @@ function analyse(){
   const nm=clamp((mean-.38)/.27),ns=clamp(sat/.4),nc=clamp((std*2.6-.19)/.59),nr=clamp((reg-.47)/.47);
   const angular=clamp((peak-ANG[0])/(ANG[1]-ANG[0])),geo=clamp(.5+(clamp(.8*angular+.2*nr)-.5)*clamp(edge*4));
   const warmth=clamp(.5+(ws/n-.05)*2.5);
-  // thickness guess for new uploads: sheer things look light, low in contrast and pale
-  const sheer=clamp((mean-.45)/.3)*clamp(1-std*2.6/.55)*clamp(1-sat*2),guess=clamp(.85-.7*sheer);
-  return{cells,mean:nm,std,sat:ns,hue,reg:nr,edge,geo,soft:1-geo,pink,contrast:nc,warmth,angular,peak,guess};
+  // roughness: fine grain, each pixel against its four neighbours
+  let hf=0,spk=0;for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){const i=y*N+x,a=(L[i-1]+L[i+1]+L[i-N]+L[i+N])/4,l=L[i];hf+=Math.abs(l-a);
+    // sparkle: small bright points that stand out from their surroundings
+    if(l>.8&&l-a>.12&&l>=L[i-1]&&l>=L[i+1]&&l>=L[i-N]&&l>=L[i+N]){spk++;cells[Math.floor(y/ch)*COLS+Math.floor(x/cw)].spk=(cells[Math.floor(y/ch)*COLS+Math.floor(x/cw)].spk||0)+1}}
+  const rough=clamp((hf/((N-2)*(N-2))-RGH[0])/(RGH[1]-RGH[0])),sparkle=clamp((Math.log10(spk/(N*N)*1e4+1)-.5)/1.95);
+  // number of colours: hue families that hold a real share of the colourful pixels, plus one for greys
+  let ht=0;for(const b of hb)ht+=b;let ncol=1;if(ht>n*.04)for(let k2=0;k2<12;k2++){const m2=hb[k2]+hb[(k2+1)%12]*.0;if(hb[k2]/ht>.12)ncol++}
+  ncol=Math.min(5,ncol);
+  // repeat: how many steps before the pattern comes back, read on the cell grid
+  const per0=profile=>{let m=0;for(const v of profile)m+=v;m/=COLS;const q=[...profile].map(v=>v-m);let v0=0;for(const v of q)v0+=v*v;if(v0<1e-6)return[0,0];
+    const C=[1];for(let lag=1;lag<=13;lag++){let c=0;for(let i=0;i+lag<COLS;i++)c+=q[i]*q[i+lag];C.push(c/(v0*(COLS-lag)/COLS))}
+    // a true repeat is a peak that comes back after a dip
+    let lo=1,best=[0,0];for(let lag=1;lag<=12;lag++){lo=Math.min(lo,C[lag]);if(lag>=3&&C[lag]>C[lag-1]&&C[lag]>=C[lag+1]&&C[lag]>.2){const st=C[lag]-lo;if(st>best[1])best=[lag,st]}}return best};
+  const pv=new Float32Array(COLS),pl=new Float32Array(COLS);for(let i=0;i<cells.length;i++){pv[i%COLS]+=cells[i].v;pl[i%COLS]+=cells[i].l}
+  const r1=per0(pv),r2=per0(pl),[per,pst]=r1[1]>=r2[1]?r1:r2;
+  // depth guess for new uploads: deep scenes are busy and full of colours
+  const dguess=clamp(.15+edge*.4+(ncol-1)/4*.3);
+  return{cells,mean:nm,std,sat:ns,hue,reg:nr,edge,geo,soft:1-geo,pink,contrast:nc,warmth,angular,peak,rough,sparkle,ncol,per:pst>.3?per:0,pst,dguess,spkN:spk};
 }
 function ac(p){const n=p.length;let m=0;for(const v of p)m+=v;m/=n;const q=p.map(v=>v-m);let v0=0;for(const v of q)v0+=v*v;if(v0<1e-6)return 0;let best=0;for(let lag=6;lag<100;lag++){let c=0;for(let i=0;i+lag<n;i++)c+=q[i]*q[i+lag];best=Math.max(best,c/(v0*(n-lag)/n))}return clamp(best)}
 
@@ -303,15 +317,16 @@ function persona(a){
   const w=[];
   w.push(a.geo>.6?'geometric, sharp':a.geo<.4?'curvy, bubbly':'mixed lines');
   w.push(a.warmth>.62?'warm, busy':a.warmth<.38?'cool, slow':'mild, steady');
-  w.push(a.thick<.35?'sheer, quiet':a.thick<.55?'thin, light':a.thick<.75?'medium weight':'thick, noisy');
+  if(a.sparkle>.55)w.push('glittering');
+  w.push(a.depth>.6?'deep, echoing':a.depth<.25?'close, dry':'mid-distance');
   return w.join(' · ');
 }
 function params(a){
-  const soft=1-a.geo,o=a.thick,wm=a.warmth;
+  const soft=1-a.geo,wm=a.warmth,CH=[[],[],[7],[4,7],[3,6,10],[3,6,10,13]];
   return{bpm:96,decay:.6+soft*1.4,swing:soft*.14,attack:.004+soft*.06,glide:soft>.5?1+(soft-.5)*.45:1,
     ftype:a.geo>.5?'highpass':'lowpass',cut:a.geo>.5?160+a.edge*600:900+a.mean*2600,q:a.geo>.5?.8:1.5+soft*7,
-    wet:.05+soft*.3,spread:.08+a.sat*.3,base:(a.mean-.5)*3,
-    rhythm:wm>.62?(wm>.82?3:2):wm<.38?0:1,density:.07+o*.14,voices:3+Math.round(o*5),bed:o>.45?(o-.45)*1.1:0};
+    wet:.04+a.depth*.5,room:.5+a.depth*4,sparkle:a.sparkle,spread:.08+a.sat*.3,base:(a.mean-.5)*3,
+    rhythm:wm>.62?(wm>.82?3:2):wm<.38?0:1,density:.13,bed:0};
 }
 function choose(a){
   const tc=clamp((a.mean-.2)/.6*.7+a.sat*.3),tr=a.edge,td=a.contrast;
@@ -320,8 +335,12 @@ function choose(a){
   const sc=SOUNDS.map(s=>({s,d:Math.hypot((s.centN-T[0])*W[0],(s.rateN-T[1])*W[1],(s.dynN-T[2])*W[2])})).sort((x,y)=>x.d-y.d);
   return sc.slice(0,VOICES).map(x=>x.s).sort((x,y)=>y.cent-x.cent);
 }
-function setActive(){const dens=P.density,vs=an.cells.map(c=>c.v).sort((x,y)=>y-x),th=vs[Math.max(0,Math.floor(vs.length*dens)-1)];const nv=P.voices,keep=new Set(Array.from({length:nv},(_,i)=>Math.round(i*(VOICES-1)/(nv-1))));
-  active=an.cells.map((c,i)=>{const row=Math.floor(i/COLS),col=i%COLS;return c.v>=th&&keep.has(row%VOICES)&&!(P.rhythm===0&&col%2)});buildPattern()}
+function setActive(){const dens=P.density,vs=an.cells.map(c=>c.v).sort((x,y)=>y-x),th=vs[Math.max(0,Math.floor(vs.length*dens)-1)];  active=an.cells.map((c,i)=>{const col=i%COLS;return c.v>=th&&!(P.rhythm===0&&col%2)});
+  buildPattern();
+  if(an.per){const p=an.per;for(let r=0;r<ROWS;r++)for(let c=p;c<COLS;c++){const i=r*COLS+c,j=r*COLS+(c%p);active[i]=active[j];glyphs[i]=glyphs[j]}}
+  // sparkle cells: the squares holding the most bright points
+  const sp=an.cells.map((c,i)=>[c.spk||0,i]).filter(x=>x[0]>=2).sort((a,b)=>b[0]-a[0]);sparks=new Set(sp.slice(0,Math.round(an.sparkle*70)).map(x=>x[1]))}
+let sparks=new Set();
 let pal=[],glyphs=[];
 const lum=c=>.299*c[0]+.587*c[1]+.114*c[2];
 function buildPattern(){
@@ -344,7 +363,7 @@ function drawPattern(g,W,H,col,reveal,flash){
   for(let j=0;j<ROWS;j++)for(let i=0;i<COLS;i++){
     if(i>=reveal)continue;const c=an.cells[j*COLS+i],x=i*cw,y=j*ch;
     g.fillStyle=rgb(pal[c.pi]);g.fillRect(x,y,cw+.5,ch+.5);
-    const gl=glyphs[j*COLS+i];if(!gl)continue;
+    const gl=glyphs[j*COLS+i];if(!gl){if(sparks.has(j*COLS+i)){g.fillStyle='#fff';const r=Math.min(cw,ch)*.3,cx2=x+cw/2,cy2=y+ch/2;g.beginPath();g.moveTo(cx2,cy2-r);g.lineTo(cx2+r*.25,cy2);g.lineTo(cx2,cy2+r);g.lineTo(cx2-r*.25,cy2);g.closePath();g.fill();g.beginPath();g.moveTo(cx2-r,cy2);g.lineTo(cx2,cy2+r*.25);g.lineTo(cx2+r,cy2);g.lineTo(cx2,cy2-r*.25);g.closePath();g.fill()}continue}
     const on=i===col&&Math.floor(j/VOICES)===curBand,fg=on?'#ef8a5a':rgb(lum(pal[c.pi])<128?light:dark),pop=Math.min(1,(reveal-i)*1.5);
     g.fillStyle=fg;g.save();g.translate(x+cw/2,y+ch/2);g.scale(pop,pop);
     if(gl==='v'){const w=cw*.3,h=ch*.72;g.fillRect(-w/2,-h/2,w,h)}
@@ -352,6 +371,7 @@ function drawPattern(g,W,H,col,reveal,flash){
     else if(gl==='dia'){const r=Math.min(cw,ch)*.46;g.beginPath();g.moveTo(0,-r);g.lineTo(r,0);g.lineTo(0,r);g.lineTo(-r,0);g.closePath();g.fill()}
     else{g.beginPath();g.arc(0,0,Math.min(cw,ch)*.17,0,7);g.fill()}
     g.restore();
+    if(sparks.has(j*COLS+i)){g.fillStyle='#fff';const r=Math.min(cw,ch)*.3,cx2=x+cw*.8,cy2=y+ch*.22;g.beginPath();g.moveTo(cx2,cy2-r);g.lineTo(cx2+r*.25,cy2);g.lineTo(cx2,cy2+r);g.lineTo(cx2-r*.25,cy2);g.closePath();g.fill();g.beginPath();g.moveTo(cx2-r,cy2);g.lineTo(cx2,cy2+r*.25);g.lineTo(cx2+r,cy2);g.lineTo(cx2,cy2-r*.25);g.closePath();g.fill()}
     if(flash&&flash.has(j*COLS+i)){g.strokeStyle='#7fd6c8';g.lineWidth=Math.max(2,W/220);g.strokeRect(x+2,y+2,cw-4,ch-4)}
   }
   g.globalAlpha=.10;g.fillStyle='#000';for(let y=0;y<H;y+=Math.max(3,H/160))g.fillRect(0,y,W,Math.max(1,H/640));g.globalAlpha=1;
@@ -363,9 +383,10 @@ function drawPattern(g,W,H,col,reveal,flash){
 function show(){
   $('#texName').textContent=cur.name;$('#texOrigin').textContent=cur.origin||'';
   $('#persona').textContent=persona(an);
-  const thw=an.thick<.35?'sheer':an.thick<.55?'thin':an.thick<.75?'medium':'thick';
-  const nums=[[an.warmth.toFixed(2),'warmth · from its colours'],[an.geo.toFixed(2),'geometry · '+an.geoSrc],[thw,'thickness · '+an.thickSrc],
-    [['slow','steady','busy','very busy'][P.rhythm],'rhythm, from warmth'],[P.voices+' of 8','voices, from thickness'],[P.bed?Math.round(P.bed*100)+'%':'off','noise bed, from thickness']];
+  const nums=[[an.warmth.toFixed(2),'warmth → '+['slow','steady','busy','very busy'][P.rhythm]+' rhythm'],[an.geo.toFixed(2),'geometry → '+(an.geo>.5?'sharp':'bubbly')+' · '+an.geoSrc],
+[sparks.size+'','sparkles → high tings'],
+    [an.per?'every '+an.per:'none','repeat → riff · '+an.repSrc],
+    [an.depth.toFixed(2),'depth → echo · '+an.depthSrc]];
   $('#nums').innerHTML=nums.map(([v,k])=>`<div><b>${v}</b><span>${k}</span></div>`).join('');
   const kept=new Map(favs.map((s,i)=>[s.id,i+1]));
   const ul=$('#snd'),ul2=$('#snd2');ul.textContent='';ul2.textContent='';
@@ -385,7 +406,7 @@ const favsReady=()=>favs.length&&favs.every(s=>BUFS[s.id]);
 async function setTexture(t){
   if(!t.img){t.img=t.draw?mk(t.draw,t.amt):await loadImg(t.src)}
   cur=t;
-  an=analyse();an.thick=t.thick??an.guess;an.thickSrc=t.thick!=null?'labelled':'estimated';if(t.geo!=null){an.geo=t.geo;an.soft=1-t.geo}an.geoSrc=t.geo!=null?'labelled':'estimated';P=params(an);
+  an=analyse();an.depth=t.depth??an.dguess;an.depthSrc=t.depth!=null?'labelled':'estimated';if(t.rep!=null)an.per=t.rep;an.repSrc=t.rep!=null?'labelled':'estimated';if(t.geo!=null){an.geo=t.geo;an.soft=1-t.geo}an.geoSrc=t.geo!=null?'labelled':'estimated';P=params(an);
   if(playing){stop();setTimeout(start,450)}
   if(SOUNDS.length){favs=choose(an);loadFavs().catch(e=>say('Could not load a recording: '+e.message))}
   setActive();show();revealAt=performance.now();if(!playing){$('#play').disabled=true;say('Reading its pattern…')}
@@ -437,7 +458,8 @@ function squiggle(g,s,W,H,d,a){
 /* ---------- audio ---------- */
 let bedSrc=null,ac0=null,chain=null,playing=false,step=0,nextT=0,timer=null,queue=[];
 function impulse(c,sec){const n=Math.floor(c.sampleRate*sec),b=c.createBuffer(2,n,c.sampleRate);for(let ch=0;ch<2;ch++){const x=b.getChannelData(ch);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)}return b}
-function buildChain(c,out){const m=c.createGain();m.gain.value=.85;const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;m.connect(comp).connect(out);const dry=c.createGain();dry.connect(m);const conv=c.createConvolver();conv.buffer=impulse(c,2.4);const wet=c.createGain();wet.gain.value=P.wet;const send=c.createGain();send.connect(conv).connect(wet).connect(m);return{m,dry,send,wet}}
+function shaper(c,k){const w=c.createWaveShaper(),n=1024,cv=new Float32Array(n),a=k*40;for(let i=0;i<n;i++){const x=i/(n-1)*2-1;cv[i]=a<.5?x:(1+a)*x/(1+a*Math.abs(x))*(.8/(1+a*.02))}w.curve=cv;w.oversample='2x';return w}
+function buildChain(c,out){const m=c.createGain();m.gain.value=1.6;const comp=c.createDynamicsCompressor();comp.threshold.value=-22;comp.ratio.value=6;comp.attack.value=.01;comp.release.value=.25;const lim=c.createDynamicsCompressor();lim.threshold.value=-3;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.1;const og=c.createGain();og.gain.value=.8;m.connect(comp).connect(lim).connect(og).connect(out);const dry=c.createGain();dry.connect(m);const conv=c.createConvolver();conv.buffer=impulse(c,P.room);const wet=c.createGain();wet.gain.value=P.wet;const send=c.createGain();send.connect(conv).connect(wet).connect(m);return{m,dry,send,wet}}
 function stepDur(){return 30/STEPS}
 function hit(c,ch,t,row,col,vis,sub){
   const v=row%VOICES,s=favs[v];if(!s)return;const buf=BUFS[s.id];if(!buf)return;
@@ -457,10 +479,14 @@ function hit(c,ch,t,row,col,vis,sub){
 }
 function bed(c,ch,t0,t1){
   if(!P.bed)return null;const s=[...favs].sort((a,b)=>a.dynN-b.dynN)[0],b=s&&BUFS[s.id];if(!b)return null;
-  const src=c.createBufferSource();src.buffer=b;src.loop=true;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=1800;
+  const src=c.createBufferSource();src.buffer=b;src.loop=true;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=600;
   const g=c.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(P.bed*.3,t0+2);if(t1){g.gain.setValueAtTime(P.bed*.3,t1-2);g.gain.linearRampToValueAtTime(0,t1)}
   src.connect(f).connect(g).connect(ch.dry);src.start(t0,0);if(t1)src.stop(t1);return src}
-function doStep(c,ch,t,s,vis){const pos=s%STEPS,band=Math.floor(pos/COLS),col=pos%COLS,tt=t+(col%2?P.swing*stepDur():0);if(vis)queue.push({t:tt,col,band,mark:1});for(let v=0;v<VOICES;v++){const r=band*VOICES+v,i=r*COLS+col;if(!active[i])continue;hit(c,ch,tt,r,col,vis);
+function ting(c,ch,t,row,col){const s=favs[0],b=s&&BUFS[s.id];if(!b)return;const ons=s.ons.length?s.ons:[0],off=ons[(row*7+col*3)%ons.length];
+  const src=c.createBufferSource();src.buffer=b;src.playbackRate.value=2+((row+col)%3)*.5;const f=c.createBiquadFilter();f.type='highpass';f.frequency.value=2500;
+  const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.003);g.gain.exponentialRampToValueAtTime(.001,t+.18);const p=c.createStereoPanner();p.pan.value=((row*5+col)%9)/4-1;
+  src.connect(f).connect(g).connect(p);p.connect(ch.dry);p.connect(ch.send);src.start(t,Math.min(off,b.duration-.2),.2)}
+function doStep(c,ch,t,s,vis){const pos=s%STEPS,band=Math.floor(pos/COLS),col=pos%COLS,tt=t+(col%2?P.swing*stepDur():0);if(vis)queue.push({t:tt,col,band,mark:1});for(let v=0;v<VOICES;v++){const r=band*VOICES+v,i=r*COLS+col;if(sparks.has(i))ting(c,ch,tt+stepDur()*.5,r,col);if(!active[i])continue;hit(c,ch,tt,r,col,vis);
     const gl=glyphs[i];if(P.rhythm>1&&(gl==='v'||gl==='dia'))for(let k=1;k<P.rhythm;k++)hit(c,ch,tt+k*stepDur()/P.rhythm,r,col,false,1)}}
 function tick(){while(nextT<ac0.currentTime+.12){doStep(ac0,chain,nextT,step,true);nextT+=stepDur();step++}}
 async function start(){
