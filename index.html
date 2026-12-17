@@ -33,6 +33,8 @@ button:disabled{opacity:.45;cursor:default}
 
 <style>
 /* ---------- header ---------- */
+#sndBtn .x{display:none}#sndBtn[aria-pressed=false] .w{display:none}#sndBtn[aria-pressed=false] .x{display:inline}#sndBtn[aria-pressed=false]{color:var(--muted)}
+.hero3:has(.wheelzone.away) .nameTag{top:70px}.hero3:has(.wheelzone.away) .status{top:148px}
 .top{position:absolute;z-index:6;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:16px clamp(14px,2vw,28px);pointer-events:none}
 .top>*{pointer-events:auto}
 .brand{display:grid;gap:8px;justify-items:start}
@@ -61,39 +63,67 @@ body.modal{overflow:hidden}
 /* ---------- the wheel of samples ---------- */
 .wheelzone{position:relative;height:var(--wz);overflow:clip;touch-action:pan-y;user-select:none}
 .ring{position:absolute;border:3px solid rgba(195,168,255,.55);border-radius:50%;pointer-events:none;filter:blur(3px)}
-.samp{position:absolute;left:0;top:0;padding:0;min-height:0;border:0;border-radius:50%;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;transition:scale .25s,box-shadow .25s;will-change:translate;cursor:pointer}
+.samp{position:absolute;left:0;top:0;padding:0;min-height:0;border:0;border-radius:50%;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;transition:scale .14s ease-out,box-shadow .25s;will-change:translate,scale;cursor:pointer}
 .samp::after{content:"";position:absolute;inset:-4%;border-radius:50%;background:var(--img) center/var(--bs,cover) no-repeat #2a2a2a;-webkit-mask:radial-gradient(closest-side,#000 62%,transparent 100%);mask:radial-gradient(closest-side,#000 62%,transparent 100%)}
-.samp:hover,.samp:focus-visible{scale:1.16;box-shadow:0 0 26px 8px rgba(195,168,255,.55);outline:0}
+.samp:hover{box-shadow:0 0 26px 8px rgba(195,168,255,.55)}.samp:focus-visible{scale:1.4;box-shadow:0 0 26px 8px rgba(195,168,255,.55);outline:0}
 .samp.on{box-shadow:0 0 30px 10px rgba(255,150,110,.65)}
 
 /* ---------- 3 · hear: full-screen field around a soft blob ---------- */
 .hero3{position:relative;--T:calc(var(--wz) - 6px);--D:min(calc(100svh - var(--wz) - 84px),88vw,1100px);height:max(640px,100svh);overflow:clip}
-.hero3 .wheelzone{position:absolute;z-index:3;top:0;left:0;right:0}
+.hero3 .wheelzone{position:absolute;z-index:3;top:0;left:0;right:0;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .45s;overflow:visible}
+.hero3 .wheelzone.away{transform:translateY(calc(-1 * var(--wz) - 30px));opacity:0;pointer-events:none}
+.dockHot{position:absolute;z-index:5;top:0;left:0;right:0;height:34px}
+.dockHot[hidden]{display:none}
+#dockTab{position:absolute;z-index:6;top:10px;left:50%;translate:-50% 0;min-height:36px;padding:0 16px;font:600 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.1em;animation:tabIn .4s ease-out}
+#dockTab[hidden]{display:none}
+@keyframes tabIn{from{opacity:0;translate:-50% -12px}to{opacity:1;translate:-50% 0}}
 #score{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);display:block;pointer-events:none;z-index:0;
   -webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}
+#cym{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:0;-webkit-mask:linear-gradient(#000 72%,transparent);mask:linear-gradient(#000 72%,transparent)}
 #ann{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:1}
-.bubble{position:absolute;z-index:2;left:50%;top:var(--T);width:var(--D);height:var(--D);translate:-50% 0;
+.bubble{position:absolute;z-index:2;left:50%;top:var(--T);width:var(--D);height:var(--D);translate:-50% 0;visibility:hidden;pointer-events:none;
   -webkit-mask:var(--blob);mask:var(--blob);background:radial-gradient(circle at 42% 36%,#FFF6C8,#FFB38A 28%,#FF9BD2 52%,#C3A8FF 74%,#8FC8FF 100%)}
 #tex{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:none;touch-action:pan-y}
 #peek{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s;pointer-events:none;z-index:2}
 .bubble.peeking #peek{opacity:1}
-.empty{position:absolute;inset:0;z-index:3;display:grid;place-items:center;text-align:center;padding:24%;font-weight:600;font-size:clamp(16px,1.6vw,21px);line-height:1.35;color:var(--ink);pointer-events:none;transition:opacity .25s}
-.empty[hidden]{display:none}.bubble.peeking .empty{opacity:0}
-.drop{position:absolute;inset:0;z-index:5;display:none;place-items:center;background:rgba(247,247,243,.7);font-size:20px;font-weight:700}
-.bubble.over .drop{display:grid}
+.empty{position:absolute;z-index:4;left:50%;top:calc(var(--T) + var(--D)/2);translate:-50% -50%;width:min(90%,460px);text-align:center;padding:18px 26px;font-weight:600;font-size:clamp(16px,1.6vw,21px);line-height:1.35;color:var(--ink);pointer-events:none;transition:opacity .25s;background:rgba(255,255,255,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;box-shadow:0 0 40px 20px rgba(255,255,255,.6)}
+.empty[hidden]{display:none}.hero3.peeking .empty{opacity:0}
+.drop{position:absolute;inset:0;z-index:7;display:none;place-items:center;background:rgba(247,247,243,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:22px;font-weight:700}
+.hero3.over .drop{display:grid}
 .soft{background:rgba(255,255,255,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 0 22px 8px rgba(255,255,255,.7),0 4px 30px 6px rgba(195,168,255,.3);border-radius:999px}
-.nameTag{position:absolute;z-index:4;left:50%;top:calc(var(--T) + var(--D)*.1);translate:-50% 0;display:flex;gap:10px;align-items:center;white-space:nowrap;max-width:min(80%,560px);color:var(--ink);padding:7px 16px;font:600 12px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.06em;pointer-events:none}
-.nameTag span{font-weight:400;opacity:.65;overflow:hidden;text-overflow:ellipsis}
+.nameTag{position:absolute;z-index:4;right:var(--gut);top:calc(var(--wz) + 8px);display:grid;gap:4px;justify-items:end;text-align:right;max-width:min(300px,80vw);color:var(--ink);padding:10px 16px;border-radius:20px!important;transition:top .55s cubic-bezier(.2,.8,.2,1);font:600 12px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.06em;pointer-events:none}
+.nameTag b{font-size:13px}.nameTag span{font-weight:400;opacity:.65}
 .nameTag[hidden]{display:none}
 .nameTag.look{box-shadow:0 0 22px 8px rgba(255,255,255,.7),0 4px 30px 8px rgba(255,155,120,.45)}
-#play{position:absolute;z-index:4;left:50%;top:calc(var(--T) + var(--D)*.86);translate:-50% 0;min-width:220px;height:50px;font-weight:700;font-size:16px}
-#play:disabled{opacity:1;background:rgba(255,255,255,.7);color:var(--muted);box-shadow:0 0 22px 8px rgba(255,255,255,.7)}
-.status{position:absolute;z-index:4;left:0;right:0;top:calc(var(--T) + var(--D)*.86 + 62px);margin:0;padding:0 20px;text-align:center;font:500 12px/1.3 var(--mono);color:var(--ink);text-shadow:0 0 10px #fff,0 0 4px #fff}
+#play{position:absolute;z-index:5;left:50%;top:calc(var(--T) + var(--D)/2);translate:-50% -50%;width:42px;height:42px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;font-size:15px;line-height:1;color:#151515;transition:scale .25s,box-shadow .25s,background .25s;
+  background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.55),rgba(255,255,255,.08) 55%,rgba(255,255,255,.18));backdrop-filter:blur(6px) saturate(1.4);-webkit-backdrop-filter:blur(6px) saturate(1.4);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.85),inset 0 -2px 6px rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.4),0 4px 18px rgba(21,21,21,.12)}
+#play,#play[hidden]{display:none!important}
+#play:hover{scale:1.12;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.7),rgba(255,255,255,.14) 55%,rgba(255,255,255,.26))}
+#play:focus-visible{outline:0;box-shadow:inset 0 1px 1px rgba(255,255,255,.85),inset 0 0 0 1px rgba(255,255,255,.5),0 0 0 3px rgba(255,255,255,.8),0 0 22px 6px rgba(195,168,255,.6)}
+#play i{font-style:normal;display:block;translate:1.5px 0}#play.on i{translate:0 0;font-size:13px}
+#play::after{content:attr(data-tip);position:absolute;top:calc(100% + 12px);left:50%;translate:-50% 0;white-space:nowrap;padding:8px 14px;border-radius:999px;font:600 12px/1.2 var(--mono);letter-spacing:.04em;color:var(--ink);background:rgba(255,255,255,.75);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 0 22px 8px rgba(255,255,255,.7);opacity:0;pointer-events:none;transition:opacity .2s}
+@media(hover:hover){#play:hover::after{opacity:1}}
+#play:disabled{opacity:.7;color:var(--muted);cursor:progress}
+.status{position:absolute;z-index:4;right:var(--gut);left:auto;top:calc(var(--wz) + 86px);max-width:min(300px,80vw);margin:0;padding:0 16px;text-align:right;transition:top .55s cubic-bezier(.2,.8,.2,1);font:500 12px/1.3 var(--mono);color:var(--ink);text-shadow:0 0 10px #fff,0 0 4px #fff}
 .corner{position:absolute;z-index:4;bottom:22px;font:600 11px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--ink);text-shadow:0 0 10px #fff,0 0 4px #fff;pointer-events:none}
 .corner.l{left:var(--gut);display:flex;align-items:flex-end;gap:10px}.corner.r{right:var(--gut);text-align:right}
 .corner .num{font:400 44px/.8 "DFVN BackOut","Instrument Sans",sans-serif}
 /* orbs (below the fold) */
-.orbrow{display:flex;flex-wrap:wrap;gap:clamp(12px,2vw,24px);justify-content:center;margin-bottom:clamp(24px,4vw,40px)}
+.orbrow{position:absolute;z-index:4;right:calc(var(--gut) + 4px);top:calc(var(--wz) + 132px);display:flex;flex-direction:column;align-items:center;gap:2px;--o:min(104px,11.5vh);transition:top .55s cubic-bezier(.2,.8,.2,1)}
+.orbrow[hidden]{display:none}
+.hero3:has(.wheelzone.away) .orbrow{top:196px}
+.orbrow .orb{background:none;box-shadow:none;position:relative;isolation:isolate}
+.orbrow .orb::before{content:"";position:absolute;inset:6%;z-index:-1;border-radius:var(--br,50%);filter:blur(5px);opacity:var(--op,1);transition:opacity .6s,border-radius .8s;
+  background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.95),rgba(255,255,255,0) 22%),radial-gradient(closest-side,rgba(255,255,255,.9) 0%,rgba(255,255,255,.72) 40%,var(--ca) 66%,var(--cb) 100%)}
+.orbrow .o-dens{--ca:var(--c3);--cb:var(--c1)}.orbrow .o-temp{--ca:var(--c2);--cb:var(--c0)}.orbrow .o-tex{--ca:var(--c3);--cb:var(--c2)}
+.orbrow .o-col::before{background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.95),rgba(255,255,255,0) 22%),radial-gradient(closest-side,rgba(255,255,255,.9) 0%,rgba(255,255,255,.6) 42%,rgba(255,255,255,0) 62%),conic-gradient(from 200deg,var(--c0),var(--c1),var(--c2),var(--c3),var(--c2),var(--c0));
+  -webkit-mask:radial-gradient(closest-side,#000 62%,transparent 100%);mask:radial-gradient(closest-side,#000 62%,transparent 100%);animation:spin 24s linear infinite}
+.orbrow .o-col>*{animation:none}
+@keyframes spin{to{rotate:360deg}}
+.orbrow .o-tex.blob::before{animation:wob 7s ease-in-out infinite alternate}
+@keyframes wob{0%{border-radius:58% 42% 55% 45%/48% 56% 44% 52%}50%{border-radius:44% 56% 47% 53%/58% 44% 56% 42%}100%{border-radius:52% 48% 40% 60%/45% 52% 48% 55%}}
+.orbrow .orb{text-shadow:0 0 6px #fff,0 0 3px #fff,0 0 1px #fff}.orbrow .orb b{font-size:15px}.orbrow .orb span{font-size:9px}.orbrow .orb em{font-size:9px}.orbrow .orb i{width:12px;height:12px}
 .orb{--c:#C3A8FF;width:var(--o,118px);aspect-ratio:1/1;border-radius:50%;display:grid;place-content:center;justify-items:center;text-align:center;gap:3px;color:var(--ink);
   background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.85),rgba(255,255,255,0) 38%),radial-gradient(closest-side,var(--c) 30%,color-mix(in srgb,var(--c) 40%,transparent) 72%,transparent 100%)}
 .orb b{font:700 18px/1 var(--mono);display:flex;gap:3px;min-height:17px;align-items:center}
@@ -106,8 +136,9 @@ body.modal{overflow:hidden}
 @media(max-width:820px){
   :root{--wz:118px}
   .top{position:relative;padding:12px 14px 0}
-  .hero3{--D:min(94vw,calc(100svh - var(--wz) - 220px));--D:94vw;height:calc(var(--wz) + 94vw + 150px)}
-  #play{min-width:200px}
+  .hero3{--D:94vw;height:max(560px,calc(var(--wz) + 94vw + 190px))}
+  .corner.l{bottom:10px}
+  .orbrow,.hero3:has(.wheelzone.away) .orbrow{top:auto;bottom:38px;left:0;right:0;flex-direction:row;justify-content:center;gap:4px;--o:min(86px,22vw)}
   .corner.r{display:none}.corner .num{font-size:34px}
   .brand strong{display:none}
 }
@@ -135,32 +166,35 @@ body.modal{overflow:hidden}
 </style>
 <header class="top">
   <div class="brand"><strong data-zh="異星訊號 II · 新定" data-vi="Alien Signal II · Tân Định">Alien Signal II · Tân Định</strong><span class="langs" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="zh">中文</button><button data-l="vi">VI</button></span></div>
-  <div class="tright"><label class="qbtn addbtn" id="addBtn" data-tip="Add your own texture">+<input type="file" id="file" accept="image/*,.heic,.heif" aria-label="Add your own texture"></label><button id="infoBtn" class="qbtn" aria-label="How does this work?" data-tip="How does this work?" aria-haspopup="dialog">?</button></div>
+  <div class="tright"><button class="qbtn" id="sndBtn" aria-pressed="true" data-tip="Sound on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><g class="w"><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></g><g class="x"><path d="M16 9l6 6M22 9l-6 6"/></g></svg></button><label class="qbtn addbtn" id="addBtn" data-tip="Add your own texture">+<input type="file" id="file" accept="image/*,.heic,.heif" aria-label="Add your own texture"></label><button id="infoBtn" class="qbtn" aria-label="How does this work?" data-tip="How does this work?" aria-haspopup="dialog">?</button></div>
 </header>
 <section class="hero3" id="translator" aria-label="Hear the translation">
+  <canvas id="cym" aria-hidden="true"></canvas>
   <canvas id="score" aria-hidden="true"></canvas>
   <canvas id="ann" aria-label="The translation, drawn as ripples around the texture"></canvas>
   <div class="wheelzone" id="wheel" role="group" aria-label="Textures from Saigon"><div class="ring" id="ring"></div></div>
+  <div class="dockHot" id="dockHot" hidden></div>
+  <button id="dockTab" hidden data-zh="▾ 布料" data-vi="▾ Vải">▾ Fabrics</button>
   <div class="bubble" id="texPane">
     <canvas id="tex" width="640" height="640" aria-label="The texture; hover or tap it to read its pattern through a lens"></canvas>
     <img id="peek" alt="">
-    <div class="empty" id="idle" data-zh="把游標移到上方的圓圈預覽。<br>點一下開始轉譯。" data-vi="Rê chuột lên một vòng tròn ở trên để xem.<br>Bấm vào để chuyển ngữ.">Hover a circle above to look.<br>Click it to translate.</div>
-    <div class="drop" data-zh="放開以加入質地" data-vi="Thả ảnh chất liệu vào đây">Drop a texture</div>
   </div>
+  <div class="empty" id="idle" data-zh="從上方選一塊布。<br>它會變成聲音，聲音在這裡泛起漣漪。" data-vi="Chọn một tấm vải ở trên.<br>Nó sẽ thành âm thanh, và âm thanh gợn sóng ở đây.">Pick a fabric from the wheel above.<br>It becomes sound, and the sound ripples here.</div>
+  <div class="drop" data-zh="放開以加入質地" data-vi="Thả ảnh chất liệu vào đây">Drop a texture</div>
   <div class="nameTag soft" id="nameTag" hidden><b id="texName"></b><span id="texOrigin"></span></div>
   <button class="pri" id="play" disabled>…</button>
   <p class="status" id="status" role="status"></p>
-  <div class="corner l"><b class="num">3</b><span data-zh="聽見轉譯" data-vi="Nghe bản chuyển ngữ">Hear the translation</span></div>
-  <div class="corner r" id="hud"></div>
-</section>
-
-<section class="readsec" id="readsec" hidden><div class="wrap">
-  <div class="orbrow">
+  <div class="orbrow" id="orbs" hidden>
     <div class="orb o-dens" id="oDens"><b>–</b><span data-zh="密度" data-vi="Mật độ">Density</span><em></em></div>
     <div class="orb o-temp" id="oTemp"><b>–</b><span data-zh="冷暖" data-vi="Nhiệt">Temp</span><em></em></div>
     <div class="orb o-col" id="oCol"><b>–</b><span data-zh="顏色" data-vi="Màu">Colour</span><em></em></div>
     <div class="orb o-tex" id="oTex"><b>–</b><span data-zh="質感" data-vi="Kết cấu">Texture</span><em></em></div>
   </div>
+  <div class="corner l"><b class="num">3</b><span data-zh="聽見轉譯" data-vi="Nghe bản chuyển ngữ">Hear the translation</span></div>
+  <div class="corner r" id="hud"></div>
+</section>
+
+<section class="readsec" id="readsec" hidden><div class="wrap">
   <div class="bar">
     <h3 data-zh="保存這段轉譯" data-vi="Lưu bản chuyển ngữ này">Keep this translation</h3>
     <label><span data-zh="長度" data-vi="Độ dài">Length</span> <select id="len"><option value="30" data-zh="30 秒" data-vi="30 giây">30 s</option><option value="60" data-zh="1 分鐘" data-vi="1 phút">1 min</option><option value="180" selected data-zh="3 分鐘" data-vi="3 phút">3 min</option></select></label>
@@ -263,7 +297,7 @@ function applyLang(){
   document.querySelectorAll('[data-vi-hide]').forEach(el=>el.hidden=LANG==='vi');
   document.querySelectorAll('.langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===LANG));
   const tip=T('How does this work?','這是怎麼運作的？','Trang này hoạt động thế nào?');$('#infoBtn').dataset.tip=tip;$('#infoBtn').setAttribute('aria-label',tip);
-  const at=T('Add your own texture','加入你自己的質地','Thêm ảnh của bạn');$('#addBtn').dataset.tip=at;$('#file').setAttribute('aria-label',at);if(typeof setPlayLabel==='function')setPlayLabel();
+  const at=T('Add your own texture','加入你自己的質地','Thêm ảnh của bạn');$('#addBtn').dataset.tip=at;$('#file').setAttribute('aria-label',at);if(typeof setPlayLabel==='function')setPlayLabel();if(typeof sndUI==='function')sndUI();
   renderMap();
   if(typeof cur!=='undefined'&&cur&&an){show();setPlayLabel()}
   if(typeof renderGrid==='function')renderGrid();
@@ -298,30 +332,14 @@ function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t
 function weave(g,S,amt){const d=g.getImageData(0,0,S,S),p=d.data,r=rng(7);for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=(y*S+x)*4,k=((x>>1)+(y>>1))%2?amt:-amt,n=(r()-.5)*amt*1.4+k;p[i]+=n;p[i+1]+=n;p[i+2]+=n}g.putImageData(d,0,0)}
 function mk(draw,amt=14){const S=512,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');draw(g,S);weave(g,S,amt);return c}
 const PRE=[
- {id:'p-tandinh-01',viName:'Vải Tân Định số 1',viOrigin:'Chong chóng đồng và chàm trên vải cotton',zhName:'新定布料一號',zhOrigin:'銅色與靛藍風車紋棉布',name:'Tân Định fabric no.1',origin:'Copper and indigo pinwheels on brushed cotton',src:'tex/tandinh-01.jpg',geo:0.85,depth:0,rep:6},
- {id:'p-6864',viName:'Ren thêu',viOrigin:'Sạp vải chợ Tân Định',zhName:'刺繡蕾絲',zhOrigin:'新定市場布攤',name:'Embroidered lace',origin:'Fabric stall, Tân Định market',src:'tex/6864.jpg',geo:0.15,depth:0.1,rep:0},
- {id:'p-6865',viName:'Vải kim sa',viOrigin:'Sạp vải chợ Tân Định',zhName:'亮片布',zhOrigin:'新定市場布攤',name:'Sequin fabrics',origin:'Fabric stall, Tân Định market',src:'tex/6865.jpg',geo:0.3,depth:0.1,rep:0},
- {id:'p-6866',viName:'Cây vải xếp',viOrigin:'Sạp vải chợ Tân Định',zhName:'摺疊布匹',zhOrigin:'新定市場布攤',name:'Folded fabric bolts',origin:'Fabric stall, Tân Định market',src:'tex/6866.jpg',geo:0.8,depth:0.15,rep:0},
- {id:'p-6816',viName:'Lối đi hàng vải',viOrigin:'Chợ Tân Định',zhName:'布料走道',zhOrigin:'新定市場',name:'Fabric aisle',origin:'Tân Định market',src:'tex/6816.jpg',geo:0.55,depth:1,rep:0},
- {id:'p-6857',viName:'Khu vải dưới cờ',viOrigin:'Chợ Tân Định',zhName:'旗幟下的布料區',zhOrigin:'新定市場',name:'Fabric hall under flags',origin:'Tân Định market',src:'tex/6857.jpg',geo:0.5,depth:0.95,rep:10},
- {id:'p-6817',viName:'Sảnh chợ và sạp hàng',viOrigin:'Chợ Tân Định',zhName:'市場大廳與攤位',zhOrigin:'新定市場',name:'Market hall and stalls',origin:'Tân Định market',src:'tex/6817.jpg',geo:0.55,depth:1,rep:0},
- {id:'p-6818',viName:'Sạp đồ khô',viOrigin:'Chợ Tân Định',zhName:'乾貨攤',zhOrigin:'新定市場',name:'Dried goods stall',origin:'Tân Định market',src:'tex/6818.jpg',geo:0.3,depth:0.6,rep:0},
- {id:'p-6873',viName:'Bức tường giày',viOrigin:'Chợ Tân Định',zhName:'鞋牆',zhOrigin:'新定市場',name:'Wall of shoes',origin:'Tân Định market',src:'tex/6873.jpg',geo:0.4,depth:0.4,rep:4},
- {id:'p-6854',viName:'Ki-ốt sửa đồng hồ',viOrigin:'Chợ Tân Định',zhName:'修錶小亭',zhOrigin:'新定市場',name:'Clock repair kiosk',origin:'Tân Định market',src:'tex/6854.jpg',geo:0.45,depth:0.2,rep:8},
- {id:'p-6868',viName:'Giàn kèo mái thép',viOrigin:'Chợ Tân Định',zhName:'鋼構屋頂桁架',zhOrigin:'新定市場',name:'Steel roof trusses',origin:'Tân Định market',src:'tex/6868.jpg',geo:0.9,depth:0.7,rep:8},
- {id:'p-6858',viName:'Gạch sàn mòn',viOrigin:'Chợ Tân Định',zhName:'磨損的地磚',zhOrigin:'新定市場',name:'Worn floor tiles',origin:'Tân Định market',src:'tex/6858.jpg',geo:0.85,depth:0.85,rep:8},
- {id:'p-6867',viName:'Bạt xanh',viOrigin:'Đường phố Sài Gòn',zhName:'藍色帆布',zhOrigin:'西貢街頭',name:'Blue tarp',origin:'Saigon street',src:'tex/6867.jpg',geo:0.2,depth:0.05,rep:0},
- {id:'p-6869',viName:'Bạt sọc',viOrigin:'Đường phố Sài Gòn',zhName:'條紋帆布',zhOrigin:'西貢街頭',name:'Striped tarp',origin:'Saigon street',src:'tex/6869.jpg',geo:0.65,depth:0.05,rep:0},
- {id:'p-6827',viName:'Vỉa hè đá mài',viOrigin:'Đường phố Sài Gòn',zhName:'磨石子人行道',zhOrigin:'西貢街頭',name:'Terrazzo pavement',origin:'Saigon street',src:'tex/6827.jpg',geo:0.7,depth:0.1,rep:8},
- {id:'p-6829',viName:'Hoa văn cổng sắt nhà thờ',viOrigin:'Nhà thờ Tân Định',zhName:'教堂鐵門花紋',zhOrigin:'新定教堂',name:'Church gate ironwork',origin:'Tân Định church',src:'tex/6829.jpg',geo:0.5,depth:0.5,rep:3},
- {id:'p-6833',viName:'Nhà thờ hồng và dù quán trà',viOrigin:'Nhà thờ Tân Định',zhName:'粉紅教堂與茶攤陽傘',zhOrigin:'新定教堂',name:'Pink church and tea umbrella',origin:'Tân Định church',src:'tex/6833.jpg',geo:0.45,depth:0.55,rep:0},
- {id:'p-6834',viName:'Tường nhà thờ hồng',viOrigin:'Nhà thờ Tân Định',zhName:'粉紅教堂牆面',zhOrigin:'新定教堂',name:'Pink church wall',origin:'Tân Định church',src:'tex/6834.jpg',geo:0.6,depth:0,rep:0},
- {id:'p-6823',viName:'Tường rêu vẽ graffiti',viOrigin:'Hẻm Sài Gòn',zhName:'長苔塗鴉牆',zhOrigin:'西貢巷弄',name:'Mossy wall with graffiti',origin:'Saigon alley',src:'tex/6823.jpg',geo:0.3,depth:0.2,rep:0},
- {id:'p-6879',viName:'Tường xanh bong tróc',viOrigin:'Hẻm Sài Gòn',zhName:'剝落的藍牆',zhOrigin:'西貢巷弄',name:'Peeling blue wall',origin:'Saigon alley',src:'tex/6879.jpg',geo:0.15,depth:0.1,rep:0},
- {id:'p-6826',viName:'Cột và cổng xanh',viOrigin:'Hẻm Sài Gòn',zhName:'柱子與綠色鐵門',zhOrigin:'西貢巷弄',name:'Pillar and green gate',origin:'Saigon alley',src:'tex/6826.jpg',geo:0.85,depth:0.3,rep:0},
- {id:'p-6876',viName:'Sọc sơn trên tường',viOrigin:'Hẻm Sài Gòn',zhName:'彩繪牆面條紋',zhOrigin:'西貢巷弄',name:'Painted wall stripe',origin:'Saigon alley',src:'tex/6876.jpg',geo:0.8,depth:0,rep:0},
- {id:'p-6855',viName:'Tường đá marble',viOrigin:'Sài Gòn',zhName:'大理石牆',zhOrigin:'西貢',name:'Marble wall',origin:'Saigon',src:'tex/6855.jpg',geo:0.25,depth:0.1,rep:0},
- {id:'p-6820',viName:'Khung sắt và dây điện',viOrigin:'Hẻm Sài Gòn',zhName:'鐵架與電線',zhOrigin:'西貢巷弄',name:'Iron frames and cables',origin:'Saigon alley',src:'tex/6820.jpg',geo:0.75,depth:0.6,rep:0}
+ {id:'p-ts-1',viName:'Vải hoa nền đỏ',zhName:'紅底花布',name:'Red floral print',viOrigin:'Sạp vải chợ Tân Định',zhOrigin:'新定市場布攤',origin:'Fabric stall, Tân Định market',src:'tex/ts-1.jpg',sheer:0.08,geo:0.2,depth:0.3,rep:0},
+ {id:'p-ts-2',viName:'Chồng vải hoa',zhName:'層疊印花布',name:'Stacked floral prints',viOrigin:'Sạp vải chợ Tân Định',zhOrigin:'新定市場布攤',origin:'Fabric stall, Tân Định market',src:'tex/ts-2.jpg',sheer:0.05,geo:0.4,depth:0.6,rep:0},
+ {id:'p-ts-3',viName:'Hoa hồng nhỏ nền đen',zhName:'黑底小玫瑰',name:'Rosebuds on black',viOrigin:'Sạp vải chợ Tân Định',zhOrigin:'新定市場布攤',origin:'Fabric stall, Tân Định market',src:'tex/ts-3.jpg',sheer:0.05,geo:0.15,depth:0.1,rep:0},
+ {id:'p-ts-4',viName:'Cuộn vải xếp hàng',zhName:'一排捲布',name:'Rolled prints in a row',viOrigin:'Sạp vải chợ Tân Định',zhOrigin:'新定市場布攤',origin:'Fabric stall, Tân Định market',src:'tex/ts-4.jpg',sheer:0.1,geo:0.55,depth:0.55,rep:0},
+ {id:'p-ts-5',viName:'Nhung kim tuyến xanh',zhName:'藍色亮絨',name:'Blue glitter velvet',viOrigin:'Sạp vải chợ Tân Định',zhOrigin:'新定市場布攤',origin:'Fabric stall, Tân Định market',src:'tex/ts-5.jpg',sheer:0,geo:0.3,depth:0.45,rep:0},
+ {id:'p-ts-6',viName:'Cuộn vải tweed bọc nilon',zhName:'塑膠包裝的粗花呢',name:'Tweed rolls in plastic',viOrigin:'Sạp vải chợ Tân Định',zhOrigin:'新定市場布攤',origin:'Fabric stall, Tân Định market',src:'tex/ts-6.jpg',sheer:0.55,geo:0.8,depth:0.4,rep:4},
+ {id:'p-ts-7',viName:'Ren thêu đỏ rượu',zhName:'酒紅刺繡紗',name:'Burgundy embroidered tulle',viOrigin:'Sạp vải chợ Tân Định',zhOrigin:'新定市場布攤',origin:'Fabric stall, Tân Định market',src:'tex/ts-7.jpg',sheer:0.45,geo:0.25,depth:0.25,rep:0},
+ {id:'p-ts-8',viName:'Voan đính cườm',zhName:'珠片紗',name:'Beaded sequin tulle',viOrigin:'Sạp vải chợ Tân Định',zhOrigin:'新定市場布攤',origin:'Fabric stall, Tân Định market',src:'tex/ts-8.jpg',sheer:0.6,geo:0.4,depth:0.5,rep:0}
 ];
 function dia(g,x,y,r,c){g.fillStyle=c;g.beginPath();g.moveTo(x,y-r);g.lineTo(x+r,y);g.lineTo(x,y+r);g.lineTo(x-r,y);g.closePath();g.fill()}
 function sq(g,x,y,r,a){g.save();g.translate(x,y);g.rotate(a);g.fillRect(-r,-r,r*2,r*2);g.restore()}
@@ -420,12 +438,12 @@ function setActive(){const dens=P.density,vs=an.cells.map(c=>c.v).sort((x,y)=>y-
   // sparkle cells: the squares holding the most bright points
   const sp=an.cells.map((c,i)=>[c.spk||0,i]).filter(x=>x[0]>=2).sort((a,b)=>b[0]-a[0]);sparks=new Set(sp.slice(0,Math.round(an.sparkle*70)).map(x=>x[1]))}
 let sparks=new Set();
-let pal=[],glyphs=[];
+let pal=[],glyphs=[],rawPal=[];
 const lum=c=>.299*c[0]+.587*c[1]+.114*c[2];
 function buildPattern(){
   const srt=an.cells.map((c,i)=>i).sort((a,b)=>an.cells[a].l-an.cells[b].l),q=srt.length/4;
   pal=[0,1,2,3].map(k=>{let r=0,g=0,b=0;const ids=srt.slice(Math.round(k*q),Math.round((k+1)*q));for(const i of ids){r+=an.cells[i].r;g+=an.cells[i].g;b+=an.cells[i].b}return[r/ids.length*255,g/ids.length*255,b/ids.length*255]});
-  const raw=pal;
+  const raw=pal;rawPal=raw;
   for(const c of an.cells){let best=0,bd=1e9;raw.forEach((p,k)=>{const d=(p[0]-c.r*255)**2+(p[1]-c.g*255)**2+(p[2]-c.b*255)**2;if(d<bd){bd=d;best=k}});c.pi=best}
   pal=raw.map((c,k)=>vivid(c,[.13,.36,.6,.86][k]));
   const av=an.cells.filter((c,i)=>active[i]).map(c=>c.v).sort((x,y)=>y-x),strong=av[Math.floor(av.length*.25)]??1;
@@ -460,7 +478,7 @@ function drawPattern(g,W,H,col,reveal,flash){
 }
 /* ---------- render readouts ---------- */
 function show(){
-  if(!$('#texPane').classList.contains('peeking'))nameTag(cur,false);
+  if(!$('#translator').classList.contains('peeking'))nameTag(cur,false);
   $('#persona').textContent=persona(an);
   orbs();
   const kept=new Map(favs.map((s,i)=>[s.id,i+1]));
@@ -474,12 +492,15 @@ function show(){
   markOn();
 }
 function orbs(){
+  const cs=cymColours(),box=$('#orbs');if(cs.length)cs.forEach((c,i)=>box.style.setProperty('--c'+i,`rgba(${c[0]|0},${c[1]|0},${c[2]|0},.95)`));
+  $('#oDens').style.setProperty('--op',(1-(an.sheer??0)*.6).toFixed(2));
+  const ge=clamp((an.geo-.3)/.5),ot=$('#oTex');ot.classList.toggle('blob',ge<.4);ot.style.setProperty('--br',ge<.4?'50%':ge>.6?'18%':'34%');
   let n=sparks.size;active.forEach((a,i)=>{if(!a)return;n++;const gl=glyphs[i];if(P.rhythm>1&&(gl==='v'||gl==='dia'))n+=P.rhythm-1});
   const set=(id,b,em,tip)=>{const o=$(id);if(typeof b==='string')o.querySelector('b').textContent=b;else o.querySelector('b').replaceChildren(...b);o.querySelector('em').textContent=em;o.title=tip||''};
-  set('#oDens',String(n),T('hits / 30 s','次 / 30 秒','cú / 30 giây'),T('How many sounds the pattern plays in one 30-second reading','一次 30 秒閱讀中播放的聲音數','Số âm thanh hoa văn phát trong 30 giây'));
+  const sh=an.sheer??0;set('#oDens',sh<.2?T('dense','厚實','dày'):sh<.45?T('semi-sheer','半透','hơi trong'):T('sheer','透明','trong'),T('opacity ','不透明度 ','độ đục ')+Math.round((1-sh*.6)*100)+'%',T('How see-through the fabric is; the ripples are just as see-through','布料有多透明，漣漪就有多透明','Vải trong đến đâu, sóng trong đến đó'));
   const w=an.warmth;set('#oTemp',w>.62?T('warm','溫暖','ấm'):w<.38?T('cool','冷調','lạnh'):T('mild','溫和','ôn hòa'),w.toFixed(2)+' → '+T(['slow','steady','busy','very busy'][P.rhythm],['緩慢','穩定','密集','非常密集'][P.rhythm],['chậm','đều','dày','rất dày'][P.rhythm]));
-  const mix=(a,b,t)=>a.map((v,k)=>Math.round(v+(b[k]-v)*t));$('#oTemp').style.setProperty('--c',rgb(mix([143,200,255],[255,150,110],clamp((w-.25)/.5))));
-  set('#oCol',pal.map(p=>{const i=document.createElement('i');i.style.background=rgb(p);return i}),T('→ pattern','→ 圖樣','→ hoa văn'));
+  const mix=(a,b,t)=>a.map((v,k)=>Math.round(v+(b[k]-v)*t));
+  set('#oCol',cymColours().map(p=>{const i=document.createElement('i');i.style.background=rgb(p);return i}),T('→ pattern','→ 圖樣','→ hoa văn'));
   const src=an.geoSrc==='labelled'?T('labelled','人工標註'):T('estimated','自動估算');
   set('#oTex',an.geo>.6?T('sharp','銳利','sắc'):an.geo<.4?T('bubbly','泡泡感','bong bóng'):T('mixed','混合','pha trộn'),an.geo.toFixed(2)+' · '+src);
 }
@@ -490,11 +511,11 @@ const loadFavs=()=>Promise.all(favs.map(loadBuf));
 const favsReady=()=>favs.length&&favs.every(s=>BUFS[s.id]);
 async function setTexture(t){
   if(!t.img){t.img=t.draw?mk(t.draw,t.amt):await loadImg(t.src)}
-  cur=t;$('#idle').hidden=true;$('#readsec').hidden=false;
-  an=analyse();an.depth=t.depth??an.dguess;an.depthSrc=t.depth!=null?'labelled':'estimated';if(t.rep!=null)an.per=t.rep;an.repSrc=t.rep!=null?'labelled':'estimated';if(t.geo!=null){an.geo=t.geo;an.soft=1-t.geo}an.geoSrc=t.geo!=null?'labelled':'estimated';P=params(an);
-  if(playing){stop();setTimeout(start,450)}
+  cur=t;$('#idle').hidden=true;$('#readsec').hidden=false;$('#orbs').hidden=false;
+  an=analyse();an.depth=t.depth??an.dguess;an.depthSrc=t.depth!=null?'labelled':'estimated';if(t.rep!=null)an.per=t.rep;an.repSrc=t.rep!=null?'labelled':'estimated';if(t.geo!=null){an.geo=t.geo;an.soft=1-t.geo}an.geoSrc=t.geo!=null?'labelled':'estimated';an.sheer=t.sheer??clamp((an.mean-.45)*1.4*(1-an.sat)+(1-an.contrast)*.15);an.sheerSrc=t.sheer!=null?'labelled':'estimated';P=params(an);
+  if(playing)stop();
   if(SOUNDS.length){favs=choose(an);loadFavs().catch(e=>say('Could not load a recording: '+e.message,'無法載入錄音：'+e.message))}
-  setActive();show();revealAt=performance.now();if(!playing){$('#play').disabled=true;say('Reading its pattern…','正在閱讀它的圖樣…')}
+  setActive();show();cymSeed();revealAt=performance.now();if(!playing){$('#play').disabled=true;say('Reading its pattern…','正在閱讀它的圖樣…')}
 }
 
 /* ---------- texture canvas ---------- */
@@ -533,7 +554,86 @@ function sizeScore(){const r=sc.getBoundingClientRect(),a=an2.getBoundingClientR
   sc.width=Math.max(1,r.width);sc.height=Math.max(1,r.height);an2.width=Math.max(1,a.width*d);an2.height=Math.max(1,a.height*d);
   fc.width=cc.width=Math.max(1,Math.ceil(r.width*q));fc.height=cc.height=Math.max(1,Math.ceil(r.height*q));
   GEO={cx:b.left-r.left+b.width/2,cy:b.top-r.top+b.height/2,ax:b.left-a.left+b.width/2,ay:b.top-a.top+b.height/2,Rb:b.width/2,q,d,ox:r.left-a.left,oy:r.top-a.top}}
-const ro=new ResizeObserver(sizeScore);ro.observe(sc);ro.observe($('#texPane'));
+const ro=new ResizeObserver(()=>{sizeScore();cymSize()});ro.observe(sc);ro.observe($('#texPane'));
+
+/* ---------- cymatics: the sound as a vibrating plate, drawn in WebGL behind the blob ---------- */
+const cym=$('#cym'),gl2=cym.getContext('webgl2',{premultipliedAlpha:true,antialias:false,alpha:true});let CY=null;
+if(gl2){try{
+const VS2=`#version 300 es
+in vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
+const FS2=`#version 300 es
+precision highp float;out vec4 o;
+uniform vec2 R,CEN;uniform float RB,T,S,A,K,TW,ANG,GE,SH;uniform float W[8];uniform float PH[8];uniform vec3 C[4];
+#define PI 3.14159265
+const vec2 MS[8]=vec2[8](vec2(1,2),vec2(2,3),vec2(1,4),vec2(3,5),vec2(2,7),vec2(5,6),vec2(4,9),vec2(7,8));
+const float CN[8]=float[8](0.,2.,3.,4.,5.,6.,8.,10.);
+const float CK[8]=float[8](7.,9.5,12.,14.5,17.,20.,24.,29.);
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+float bes(float n,float x){x=max(x,.3);return sqrt(2./(PI*x))*cos(x-n*PI*.5-PI*.25)*smoothstep(n*.55,n+1.2,x);}
+vec2 rot(vec2 p,float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c)*p;}
+// curvy fabrics ring like a round drum; geometric fabrics like a square plate
+float field(vec2 p){float r=length(p),a=atan(p.y,p.x),fc=0.,fs=0.,sw=.001;
+  for(int i=0;i<8;i++){float w=W[i];sw+=w;
+    fc+=w*bes(CN[i],CK[i]*S*r)*cos(CN[i]*a+PH[i])*(1.+r);
+    vec2 m=MS[i]*S*1.6;float sg=(i%2==0)?-1.:1.;
+    fs+=w*(cos(m.x*PI*p.x*.5)*cos(m.y*PI*p.y*.5)*cos(PH[i]*.3)+sg*cos(m.y*PI*p.x*.5)*cos(m.x*PI*p.y*.5));}
+  return mix(fc,fs*.55,GE)/sqrt(sw);}
+// the swirling disc with a wobbly, softly blurred edge
+float disc(vec2 q){float r=length(q),an=atan(q.y,q.x),e=1.16+.06*sin(an*7.+T*.7)+.035*sin(an*13.-T)+A*.06;return 1.-smoothstep(e-.16,e,r);}
+// the fabric's colours: light at the rims, deepest in the cores
+vec3 ramp(float t){t=clamp(t,0.,1.)*3.;int i=int(min(floor(t),2.));return mix(C[3-i],C[2-i],smoothstep(0.,1.,t-float(i)));}
+void main(){
+  vec2 fc=gl_FragCoord.xy;vec2 p=(fc-CEN)/(min(R.x,R.y)*.5)*1.1;float r=length(p);
+  float cv=1.-GE*.6;
+  p=rot(p,ANG+r*r*TW*cv+K*.06);
+  p+=.08*cv*(1.+A*.6)*(vec2(vn(p*2.3+vec2(T*.15,0.)),vn(p*2.3+vec2(5.2,-T*.12)))-.5);
+  p*=1.+.04*sin(T*.4)+K*.04;
+  float ex=.006,env=disc(p),f=field(p),h0=abs(f)*env;
+  float hx=abs(field(p+vec2(ex,0)))*disc(p+vec2(ex,0)),hy=abs(field(p+vec2(0,ex)))*disc(p+vec2(0,ex));
+  vec2 g=vec2(hx-h0,hy-h0)/ex;
+  float thr=.08,d=h0-thr,gn=h21(fc+fract(T*7.3)*vec2(91.7,37.3)),soft=.035+A*.015,GR=.4+K*.3;
+  float inside=smoothstep(-soft,soft,d+(gn-.5)*GR*soft*2.5);inside*=mix(1.,step(gn,inside*1.15),GR*.5);
+  vec3 nrm=normalize(vec3(-g*1.1,1.)),L=normalize(vec3(-.5,.55,.7));
+  float dif=max(dot(nrm,L),0.),spec=pow(max(dot(reflect(-L,nrm),vec3(0,0,1)),0.),30.);
+  float heat=clamp(d/(thr*2.6),0.,1.);
+  vec3 c=ramp(heat*.9+.08*sin(atan(p.y,p.x)*2.+T*.1)+.05)*mix(1.,.55+.6*dif,.55)+spec*.55;
+  float halo=exp(-max(-d,0.)/(soft*4.))*.16*env;
+  vec3 col=mix(C[3],c,clamp(inside,0.,1.));
+  float a=clamp(inside*.86+halo+(gn-.5)*GR*.12*inside,0.,1.)*(1.-SH*.6);
+  a*=1.+(h21(fc+T)-.5)*.06;
+  o=vec4(col*a,a);
+}`;
+const shd=(t,src)=>{const x=gl2.createShader(t);gl2.shaderSource(x,src);gl2.compileShader(x);if(!gl2.getShaderParameter(x,gl2.COMPILE_STATUS))throw new Error(gl2.getShaderInfoLog(x));return x};
+const pr=gl2.createProgram();gl2.attachShader(pr,shd(gl2.VERTEX_SHADER,VS2));gl2.attachShader(pr,shd(gl2.FRAGMENT_SHADER,FS2));gl2.linkProgram(pr);
+if(!gl2.getProgramParameter(pr,gl2.LINK_STATUS))throw new Error(gl2.getProgramInfoLog(pr));gl2.useProgram(pr);
+const bf=gl2.createBuffer();gl2.bindBuffer(gl2.ARRAY_BUFFER,bf);gl2.bufferData(gl2.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl2.STATIC_DRAW);
+const lc2=gl2.getAttribLocation(pr,'p');gl2.enableVertexAttribArray(lc2);gl2.vertexAttribPointer(lc2,2,gl2.FLOAT,false,0,0);
+const U={};['R','CEN','RB','T','S','A','K','TW','ANG','GE','SH','W','PH','C'].forEach(n=>U[n]=gl2.getUniformLocation(pr,n));
+CY={U,cen:[0,0],rb:1,E:new Float32Array(8),W:new Float32Array(8).fill(.3),P:new Float32Array(8),amp:.25,hot:0,kick:0,t:0,ang:0,last:0,S:1,GE:.3,SH:0,C:new Float32Array([.55,.45,.95, .95,.45,.72, 1,.6,.5, 1,.86,.74])};
+$('#score').style.display='none';ro.observe(cym);ro.observe(an2);
+}catch(e){console.warn('cymatics off:',e);CY=null;cym.remove()}}else cym.remove();
+function cymSize(){if(!CY)return;const c=cym.getBoundingClientRect(),b=$('#texPane').getBoundingClientRect(),k=.6*Math.min(1.5,devicePixelRatio||1);
+  cym.width=Math.max(1,Math.round(c.width*k));cym.height=Math.max(1,Math.round(c.height*k));gl2.viewport(0,0,cym.width,cym.height);
+  CY.cen=[(b.left-c.left+b.width/2)*k,cym.height-(b.top-c.top+b.height/2)*k];CY.rb=b.width/2*k}
+// a sound rings: its mode on the plate swells (voice 1, the brightest, drives the most intricate mode)
+function cymHit(s){if(!CY)return;const m=7-s.v;CY.E[m]=Math.max(CY.E[m],s.vel*(s.gl==='h'?.85:1));CY.hot=Math.min(1.4,CY.hot+s.vel*.09);if(s.gl==='dia'||s.v>=6)CY.kick=1}
+// the same texture always starts the plate in the same place
+// the fabric's own colours, kept readable on white
+function cymColours(){if(!rawPal.length)return[];return rawPal.map(c=>{const L=clamp(lum(c)/255,.28,.74);return vivid(c,L)})}
+function cymSeed(){if(!CY||!an)return;const n=an.cells.length;for(let i=0;i<8;i++){CY.P[i]=an.cells[(i*97+13)%n].l*Math.PI*2;CY.W[i]=.3}
+  CY.S=.75+an.geo*.35;CY.GE=clamp((an.geo-.3)/.5);CY.SH=an.sheer??0;
+  const cs=cymColours();cs.forEach((c,i)=>{CY.C[i*3]=c[0]/255;CY.C[i*3+1]=c[1]/255;CY.C[i*3+2]=c[2]/255})}
+function cymFrame(now){
+  const dt=Math.min(.05,Math.max(0,(now-(CY.last||now))/1000));CY.last=now;const c=CY;c.t+=dt;
+  for(let i=0;i<8;i++){c.E[i]*=Math.exp(-dt/.6);
+    const tgt=playing?Math.min(1,.06+c.E[i]*1.25):Math.pow(.5+.5*Math.sin(c.t*.23+i*1.9),1.6)*.55;
+    c.W[i]+=(tgt-c.W[i])*(playing?.12:.04);c.P[i]+=dt*(.2+i*.07)*(1+c.W[i]*3)*(REDUCE?.2:1)}
+  c.hot*=Math.exp(-dt/.9);c.amp+=((playing?.2+c.hot:.22)-c.amp)*.1;c.kick*=.9;c.ang+=dt*.05*(REDUCE?0:1);
+  const g=gl2,U=c.U;g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);
+  g.uniform2f(U.R,cym.width,cym.height);g.uniform2f(U.CEN,c.cen[0],c.cen[1]);g.uniform1f(U.RB,c.rb);g.uniform1f(U.T,c.t);
+  g.uniform1f(U.S,c.S);g.uniform1f(U.A,c.amp);g.uniform1f(U.K,c.kick);g.uniform1f(U.TW,.4+.35*Math.sin(c.t*.09)+c.amp*.3);g.uniform1f(U.ANG,c.ang);g.uniform1f(U.GE,c.GE);g.uniform1f(U.SH,c.SH);g.uniform3fv(U.C,c.C);
+  g.uniform1fv(U.W,c.W);g.uniform1fv(U.PH,c.P);g.drawArrays(g.TRIANGLES,0,3)}
 function rowY(row,H){const top=Math.max(H*.1,46),h=(H*.95-top)/VOICES;return top+h*(row%VOICES+.5)}
 function squiggle(g,s,x,y,maxX,d,a){
   const len=Math.max(12*d,Math.min((30+s.dur*160)*d,maxX-x-22*d));let amp=(6+s.vel*14)*d;
@@ -548,6 +648,7 @@ const angOf=col=>-Math.PI/2+(col+.5)/COLS*Math.PI*2;
 function ringR(s,life){return GEO.Rb*(1.0+s.v*.065)+GEO.Rb*.14*life}
 function dab(x,y,rad,a){if(a<=.002)return;fg.globalAlpha=Math.min(1,a);fg.drawImage(SPR,x-rad,y-rad,rad*2,rad*2)}
 function drawScore(now){
+  if(CY){cymFrame(performance.now());if(GEO)drawAnn(now,true);return}
   if(!GEO)return;const{cx,cy,Rb,q}=GEO,t=performance.now()/1000;
   fg.globalCompositeOperation='source-over';fg.globalAlpha=1;fg.clearRect(0,0,fc.width,fc.height);fg.globalCompositeOperation='lighter';
   // breathing halo, always there
@@ -571,9 +672,9 @@ function drawScore(now){
   drawAnn(now);
 }
 // a fine layer on top: sand grains along the freshest rings, and the name of each sound as it rings
-function drawAnn(now){
+function drawAnn(now,noSand){
   const{ax,ay,Rb,d}=GEO,AW=an2.width,AH=an2.height;ag.clearRect(0,0,AW,AH);
-  for(const s of strokes){const life=(now-s.born)/s.life;if(life>.7)continue;const a=(1-life/.7)*.5*s.vel,r0=ringR(s,life),th0=angOf(s.col),w=(s.gl==='h'?.6:.32),m=GM[s.gl]||4;
+  if(!noSand)for(const s of strokes){const life=(now-s.born)/s.life;if(life>.7)continue;const a=(1-life/.7)*.5*s.vel,r0=ringR(s,life),th0=angOf(s.col),w=(s.gl==='h'?.6:.32),m=GM[s.gl]||4;
     ag.fillStyle=`rgba(21,21,21,${a})`;let z=Math.floor(s.seed*9973)+1;const rnd=()=>{z=z*16807%2147483647;return z/2147483647};
     for(let j=0;j<46;j++){const u=rnd()*2-1,th=th0+u*w,r=r0+Rb*.045*Math.sin(m*th*3+s.seed*6)*(1+life)+(rnd()-.5)*Rb*.03;ag.beginPath();ag.arc((ax+r*Math.cos(th))*d,(ay+r*Math.sin(th))*d,(.6+rnd()*.9)*d,0,7);ag.fill()}}
   if(AW/d<700)return;
@@ -622,7 +723,8 @@ function ting(c,ch,t,row,col){const s=favs[0],b=s&&BUFS[s.id];if(!b)return;const
 function doStep(c,ch,t,s,vis){const pos=s%STEPS,band=Math.floor(pos/COLS),col=pos%COLS,tt=t+(col%2?P.swing*stepDur():0);if(vis)queue.push({t:tt,col,band,mark:1});for(let v=0;v<VOICES;v++){const r=band*VOICES+v,i=r*COLS+col;if(sparks.has(i))ting(c,ch,tt+stepDur()*.5,r,col);if(!active[i])continue;hit(c,ch,tt,r,col,vis);
     const gl=glyphs[i];if(P.rhythm>1&&(gl==='v'||gl==='dia'))for(let k=1;k<P.rhythm;k++)hit(c,ch,tt+k*stepDur()/P.rhythm,r,col,false,1)}}
 function tick(){while(nextT<ac0.currentTime+.12){doStep(ac0,chain,nextT,step,true);nextT+=stepDur();step++}}
-function setPlayLabel(){const b=$('#play');b.textContent=playing?'■ '+T('Stop','停止'):!cur?T('Pick a texture first','先選一塊質地','Hãy chọn một chất liệu'):(b.disabled&&!favsReady()?T('Loading…','載入中…'):'▶ '+T('Translate to sound','轉譯成聲音'))}
+function setPlayLabel(){const b=$('#play');b.hidden=!cur;const loading=b.disabled&&!playing;b.classList.toggle('on',playing);b.innerHTML=`<i aria-hidden="true">${playing?'■':loading?'…':'▶'}</i>`;
+  const tip=playing?T('Click to stop the Alien Signal','點一下，停止異星訊號','Bấm để dừng Tín hiệu Ngoài hành tinh'):loading?T('Reading the fabric…','正在閱讀布料…','Đang đọc tấm vải…'):T('Click to hear the Alien Signal','點一下，聆聽異星訊號','Bấm để nghe Tín hiệu Ngoài hành tinh');b.dataset.tip=tip;b.setAttribute('aria-label',tip)}
 async function start(){
   if(!ac0)ac0=new AudioContext({sampleRate:SR});await ac0.resume();
   chain=buildChain(ac0,ac0.destination);step=0;nextT=ac0.currentTime+.06;bedSrc=bed(ac0,chain,nextT,0);timer=setInterval(tick,25);playing=true;setPlayLabel();say('Playing the pattern.','正在播放圖樣。')
@@ -634,12 +736,11 @@ async function audition(s){if(!ac0)ac0=new AudioContext({sampleRate:SR});await a
 function loop(t){try{wheelFrame(t)}catch(e){}try{loopBody()}catch(e){}requestAnimationFrame(loop)}
 function loopBody(){
   const now=ac0?ac0.currentTime:0;let changed=false;
-  while(queue.length&&queue[0].t<=now){const e=queue.shift();if(e.mark){curCol=e.col;curBand=e.band;changed=true}else{e.born=now;e.life=Math.min(4.5,1.1+e.dur*1.3);strokes.push(e);if(strokes.length>40)strokes.shift();lastLabel[e.v]={col:e.col,born:now};lastHit=e;flash.set(e.row*COLS+e.col,now);changed=true}}
+  while(queue.length&&queue[0].t<=now){const e=queue.shift();if(e.mark){curCol=e.col;curBand=e.band;changed=true}else{e.born=now;e.life=Math.min(4.5,1.1+e.dur*1.3);strokes.push(e);if(strokes.length>40)strokes.shift();lastLabel[e.v]={col:e.col,born:now};cymHit(e);lastHit=e;flash.set(e.row*COLS+e.col,now);changed=true}}
   for(const[k,t]of flash)if(now-t>.18)flash.delete(k);
   const was=reveal;reveal=REDUCE?COLS:Math.min(COLS,(performance.now()-revealAt)/1400*COLS);
-  if(!playing&&$('#play').disabled&&reveal>=COLS&&favsReady()){$('#play').disabled=false;setPlayLabel();say('Pattern ready. Press Translate to sound.','圖樣完成，按「轉譯成聲音」。')}
+  if($('#play').disabled&&cur&&reveal>=COLS&&favsReady()){$('#play').disabled=false;setPlayLabel();if(!playing){if(soundOn)start();else say('Sound is off. Turn it on at the top right to hear it.','聲音已關閉。開啟右上角的聲音即可聆聽。','Âm thanh đang tắt. Bật ở góc trên bên phải để nghe.')}}
   if(was<COLS&&reveal>=COLS)revealEnd=performance.now();
-  if(cur&&an){drawPattern(pg,pc.width,pc.height,playing?curCol:-1,reveal,flash);drawTex()}
   blobMask(performance.now()/1000);
   const hud=$('#hud'),ht=playing&&curCol>=0?T(`line ${curBand+1} of ${BANDS}`,`第 ${curBand+1} 行／共 ${BANDS} 行`,`dòng ${curBand+1}/${BANDS}`)+' · 0:'+String(Math.floor((curBand*COLS+curCol+1)*stepDur())).padStart(2,'0')+' / 0:30':'';if(hud.textContent!==ht)hud.textContent=ht;
   drawScore(now);
@@ -685,14 +786,15 @@ function cover2(g,img,x,y,w,h){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g
 let shared=[],mine=[];
 const wz=$('#wheel'),ring=$('#ring');let WH={items:[],n:0,R:1,s:88,cx:0,cy:0},wA=0,wT=null,wPause=0,wLast=0,wDown=null,wDragged=false;
 const SPIN=240; // seconds for one full turn
+let soundOn=true;try{soundOn=localStorage.getItem('tt-sound')!=='off'}catch(e){}
 let kbd=false;addEventListener('keydown',()=>{kbd=true},true);addEventListener('pointerdown',()=>{kbd=false},true);
 const wheelList=()=>[...PRE,...mine,...shared];
 const zsrc=t=>t.src&&t.src.startsWith('tex/')?t.src.replace('tex/','tex/z/'):(t.src||t.thumb||'');
 function nameTag(t,look){const n=$('#nameTag');if(!t){n.hidden=true;return}n.hidden=false;n.classList.toggle('look',!!look);$('#texName').textContent=tName(t);$('#texOrigin').textContent=tOrigin(t)}
-function peek(t){const im=$('#peek');im.src=t.src||t.thumb||'';$('#texPane').classList.add('peeking');nameTag(t,true)}
-function unpeek(){$('#texPane').classList.remove('peeking');nameTag(cur,false)}
+function peek(t){$('#translator').classList.add('peeking');nameTag(t,true)}
+function unpeek(){$('#translator').classList.remove('peeking');nameTag(cur,false)}
 function markOn(){WH.items.forEach(b=>b.classList.toggle('on',!!cur&&b.dataset.id===cur.id))}
-async function pick(t){await setTexture(t);if(t.note)say(t.note)}
+async function pick(t){await setTexture(t);if(t.note)say(t.note);armHide()}
 function buildWheel(){
   const list=wheelList();if(!list.length)return;
   const w=wz.clientWidth,h=wz.clientHeight,small=w<700,s=small?66:88,R=small?Math.max(300,w*.95):Math.min(1000,Math.max(640,w*.56));
@@ -716,10 +818,23 @@ function wheelFrame(now){
   if(wT!=null){const dd=((wT-wA)%360+540)%360-180;wA+=dd*Math.min(1,dt*6);if(Math.abs(dd)<.05)wT=null}
   else if(!wPause&&!wDown&&!REDUCE)wA+=dt*360/SPIN;
   const{n,R,s,cx,cy,items}=WH;
-  for(let i=0;i<n;i++){const ph=(i/n*360+wA)*Math.PI/180;items[i].style.translate=`${cx-R*Math.sin(ph)-s/2}px ${cy+R*Math.cos(ph)-s/2}px`}
+  for(let i=0;i<n;i++){const ph=(i/n*360+wA)*Math.PI/180,x=cx-R*Math.sin(ph),y=cy+R*Math.cos(ph),it=items[i];it.style.translate=`${x-s/2}px ${y-s/2}px`;
+    // dock magnification: the circle under the pointer swells most, its neighbours a little
+    const sc=wMP?1+.6*Math.exp(-((x-wMP.x)**2+(y-wMP.y)**2)/((s*1.35)**2)):1;if(Math.abs((it._sc||1)-sc)>.004){it._sc=sc;it.style.scale=sc>1.004?sc.toFixed(3):''}}
 }
-wz.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')wPause=1});
-wz.addEventListener('pointerleave',()=>{wPause=0;wDown=null});
+let wMP=null,dockT=0;
+wz.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')wPause=1;clearTimeout(dockT)});
+wz.addEventListener('pointerleave',()=>{wPause=0;wDown=null;wMP=null;armHide()});
+wz.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=wz.getBoundingClientRect();wMP={x:e.clientX-r.left,y:e.clientY-r.top}});
+// the wheel hides like an auto-hiding Dock once a fabric is chosen
+function showDock(){wz.classList.remove('away');$('#dockTab').hidden=true;$('#dockHot').hidden=true}
+function hideDock(){if(!cur)return;if(wz.matches(':hover')||(kbd&&wz.contains(document.activeElement))){armHide();return}if(wz.contains(document.activeElement))document.activeElement.blur();wz.classList.add('away');wMP=null;unpeek();$('#dockTab').hidden=false;$('#dockHot').hidden=false}
+function armHide(){clearTimeout(dockT);if(cur)dockT=setTimeout(hideDock,3000)}
+$('#dockHot').addEventListener('pointerenter',()=>{showDock();armHide()});
+$('#dockTab').addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){showDock();armHide()}});
+$('#dockTab').onclick=()=>{showDock();armHide();const b=WH.items.find(x=>x.classList.contains('on'))||WH.items[0];if(b&&kbd)b.focus()};
+wz.addEventListener('focusin',()=>{if(kbd){showDock();clearTimeout(dockT)}});wz.addEventListener('focusout',armHide);
+wz.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')armHide()});
 wz.addEventListener('pointerdown',e=>{wDown={x:e.clientX,a:wA,moved:false}});
 wz.addEventListener('pointermove',e=>{if(!wDown)return;const dx=e.clientX-wDown.x;if(Math.abs(dx)>6)wDown.moved=true;if(wDown.moved){wT=null;wA=wDown.a-dx/WH.R*180/Math.PI}});
 wz.addEventListener('pointerup',()=>{if(wDown&&wDown.moved)wDragged=true;setTimeout(()=>{wDragged=false},50);wDown=null});
@@ -746,12 +861,15 @@ async function useFile(f){
   const name=f.name.replace(/\.[^.]+$/,'').slice(0,40)||'Saigon texture';
   const th=document.createElement('canvas');th.width=th.height=320;cover(th.getContext('2d'),img,320,320);
   const t={id:'u-'+Date.now(),name,origin:'Your upload · Saigon',zhName:name,zhOrigin:'你的上傳 · 西貢',viName:name,viOrigin:'Ảnh bạn tải lên · Sài Gòn',img,thumb:th.toDataURL('image/jpeg',.85)};
-  mine.unshift(t);await setTexture(t);buildWheel();
+  mine.unshift(t);await setTexture(t);buildWheel();armHide();
 }
 $('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';useFile(f).then(()=>document.getElementById('translator').scrollIntoView({behavior:'smooth',block:'nearest'})).catch(err=>say('Could not read that image: '+err.message,'無法讀取這張圖片：'+err.message))};
-const tp=$('#texPane');tp.addEventListener('dragover',e=>{e.preventDefault();tp.classList.add('over')});tp.addEventListener('dragleave',()=>tp.classList.remove('over'));tp.addEventListener('drop',e=>{e.preventDefault();tp.classList.remove('over');useFile(e.dataTransfer.files[0])});
+const tp=$('#translator');tp.addEventListener('dragover',e=>{e.preventDefault();tp.classList.add('over')});tp.addEventListener('dragleave',()=>tp.classList.remove('over'));tp.addEventListener('drop',e=>{e.preventDefault();tp.classList.remove('over');useFile(e.dataTransfer.files[0])});
 
 $('#play').onclick=()=>playing?stop():start();
+function sndUI(){const b=$('#sndBtn'),t=soundOn?T('Sound on','聲音開啟','Đang bật âm thanh'):T('Sound off','聲音關閉','Đang tắt âm thanh');b.setAttribute('aria-pressed',soundOn);b.dataset.tip=t;b.setAttribute('aria-label',t)}
+$('#sndBtn').onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('tt-sound',soundOn?'on':'off')}catch(e){}sndUI();
+  if(!soundOn){if(playing)stop();say('Sound off.','聲音已關閉。','Đã tắt âm thanh.')}else if(cur&&!$('#play').disabled&&!playing)start()};
 
 const info=$('#info');
 function openInfo(){info.hidden=false;document.body.classList.add('modal');$('#infoClose').focus()}
@@ -768,7 +886,7 @@ document.querySelectorAll('.langs button').forEach(b=>b.onclick=()=>{LANG=b.data
 /* ---------- boot ---------- */
 (async()=>{
   applyLang();
-  buildWheel();blobMask(0);sizeScore();requestAnimationFrame(loop);$('#play').disabled=true;setPlayLabel();
+  buildWheel();blobMask(0);sizeScore();cymSize();sndUI();requestAnimationFrame(loop);$('#play').disabled=true;setPlayLabel();
   setTimeout(()=>PRE.forEach(t=>{if(t.src){const i=new Image();i.src=t.src}}),2500);
   try{
     SOUNDS=await (await fetch('s/sounds.json')).json();
