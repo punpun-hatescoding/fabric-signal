@@ -36,18 +36,19 @@ button:disabled{opacity:.45;cursor:default}
 .top .wrap{display:flex;gap:16px;align-items:center;justify-content:space-between;min-height:56px;flex-wrap:wrap}
 .top nav{display:flex;gap:18px;font-size:14px}
 .top nav a{color:var(--muted);text-decoration:none}.top nav a:hover{color:var(--ink)}
+.top nav{align-items:center}.langbtn{min-height:36px;padding:0 14px;font-size:14px;font-weight:600;border-color:var(--acc);color:var(--acc)}
 .hero{padding-block:clamp(28px,5vw,48px) 20px}
 .hero h1{font-size:clamp(30px,4.2vw,48px);max-width:24ch}
 .hero p{max-width:62ch;color:var(--muted);margin:16px 0 0;font-size:17px}
 .hero .vi{font-size:15px;margin-top:6px}
 </style>
 <header class="top"><div class="wrap">
-  <strong>Alien Signal II · Tân Định</strong>
-  <nav><a href="#translator">Translator</a><a href="#archive">Archive</a><a href="#how">How it works</a></nav>
+  <strong data-zh="異星訊號 II · 新定">Alien Signal II · Tân Định</strong>
+  <nav><a href="#translator" data-zh="轉譯器">Translator</a><a href="#archive" data-zh="檔案庫">Archive</a><a href="#how" data-zh="運作方式">How it works</a><button id="lang" class="langbtn" aria-label="Switch language">中文</button></nav>
 </div></header>
 <section class="hero"><div class="wrap">
-  <h1>Only in Saigon can we see these textures. Only in Saigon can we hear these sounds.</h1>
-  <p>Humans can only see; they can only hear. Every texture here was photographed in Tân Định market and around Saigon, and every sound was recorded there too. The page weaves a texture into a pattern you can see, then plays that pattern with the market sounds it likes best. Nobody tunes the result: each texture has exactly one translation, as fixed as the place it came from.</p>
+  <h1 data-zh="只有在西貢，才看得到這些質地；&lt;br&gt;只有在西貢，才聽得到這些聲音。">Only in Saigon can we see these textures. Only in Saigon can we hear these sounds.</h1>
+  <p data-zh="人類只能看見，牠們只能聽見。這裡的每一種質地都拍攝於新定市場與西貢街頭，每一段聲音也都在那裡錄製。網站先把質地織成一張看得見的圖樣，再用質地最喜歡的市場聲音把圖樣演奏出來。沒有人能調整結果：每一種質地只有一種轉譯，就像它的來處一樣固定。">Humans can only see; they can only hear. Every texture here was photographed in Tân Định market and around Saigon, and every sound was recorded there too. The page weaves a texture into a pattern you can see, then plays that pattern with the market sounds it likes best. Nobody tunes the result: each texture has exactly one translation, as fixed as the place it came from.</p>
   <p class="small vi">Chỉ ở Sài Gòn mới có những chất liệu này. Chỉ ở Sài Gòn mới nghe được những âm thanh này.</p>
 </div></section>
 
@@ -80,29 +81,29 @@ button:disabled{opacity:.45;cursor:default}
 </style>
 <section id="translator"><div class="wrap">
   <div class="stage">
-    <div class="pane" id="texPane"><span class="lbl">1 · See the texture</span>
+    <div class="pane" id="texPane"><span class="lbl" data-zh="1 · 看見質地">1 · See the texture</span>
       <canvas id="tex" width="640" height="640" aria-label="Texture with its reading grid"></canvas>
       <div class="tag"><b id="texName">…</b><span id="texOrigin"></span></div>
-      <div class="drop">Drop a texture</div>
+      <div class="drop" data-zh="放開以加入質地">Drop a texture</div>
     </div>
-    <div class="pane pat"><span class="lbl">2 · Read its pattern</span><canvas id="pat" width="640" height="640" aria-label="Woven pattern read from the texture"></canvas>
-      <div class="legend"><span>▮ hit</span><span>▬ hold</span><span>◆ accent</span><span>● ghost</span></div></div>
-    <div class="pane score"><span class="lbl">3 · Hear the translation</span><canvas id="score" aria-label="Alien score of the translation"></canvas></div>
+    <div class="pane pat"><span class="lbl" data-zh="2 · 閱讀它的圖樣">2 · Read its pattern</span><canvas id="pat" width="640" height="640" aria-label="Woven pattern read from the texture"></canvas>
+      <div class="legend"><span data-zh="▮ 擊">▮ hit</span><span data-zh="▬ 延長">▬ hold</span><span data-zh="◆ 重音">◆ accent</span><span data-zh="● 輕音">● ghost</span></div></div>
+    <div class="pane score"><span class="lbl" data-zh="3 · 聽見轉譯">3 · Hear the translation</span><canvas id="score" aria-label="Alien score of the translation"></canvas></div>
   </div>
   <div class="tools">
   <div class="bar">
-    <h3>Play</h3>
+    <h3 data-zh="播放">Play</h3>
     <button class="pri" id="play" disabled>Loading…</button>
-    <label class="upbtn" id="upload"><input type="file" id="file" accept="image/*,.heic,.heif">Add a Saigon texture</label>
-    <span class="small">One reading lasts 30 s. Its rhythm, voices and noise are set by the texture.</span>
+    <label class="upbtn" id="upload"><input type="file" id="file" accept="image/*,.heic,.heif"><span data-zh="加入一張西貢質地">Add a Saigon texture</span></label>
+    <span class="small" data-zh="每次閱讀 30 秒，節奏與聲音都由質地決定。">One reading lasts 30 s. Its rhythm and sound are set by the texture.</span>
   </div>
   <div class="bar">
-    <h3>Keep</h3>
-    <label>Length <select id="len"><option value="30">30 s</option><option value="60">1 min</option><option value="180" selected>3 min</option></select></label>
-    <button id="expSound">Export sound (.mp3)</button>
-    <button id="expPat">Save pattern (.png)</button>
-    <button id="expCard">Save image card (.png)</button>
-    <button id="toArchive">Add to archive</button>
+    <h3 data-zh="保存">Keep</h3>
+    <label><span data-zh="長度">Length</span> <select id="len"><option value="30" data-zh="30 秒">30 s</option><option value="60" data-zh="1 分鐘">1 min</option><option value="180" selected data-zh="3 分鐘">3 min</option></select></label>
+    <button id="expSound" data-zh="匯出聲音 (.mp3)">Export sound (.mp3)</button>
+    <button id="expPat" data-zh="儲存圖樣 (.png)">Save pattern (.png)</button>
+    <button id="expCard" data-zh="儲存圖卡 (.png)">Save image card (.png)</button>
+    <button id="toArchive" data-zh="加入檔案庫">Add to archive</button>
   </div>
   </div>
   <div class="status" id="status" role="status"></div>
@@ -130,13 +131,13 @@ button:disabled{opacity:.45;cursor:default}
 </style>
 <section class="readsec"><div class="wrap read">
   <div>
-    <h2>Its personality</h2>
+    <h2 data-zh="它的個性">Its personality</h2>
     <div class="persona" id="persona">…</div>
     <div class="nums" id="nums"></div>
   </div>
   <div>
-    <h2>What it chooses to hear</h2>
-    <p class="small">Out of 61 recordings made by the group around Tân Định, the texture keeps the 8 whose texture matches its own (bright or dark, rhythmic or smooth, calm or sudden) and filters out the rest. Tap any sound to hear it raw.</p>
+    <h2 data-zh="它選擇聽見的聲音">What it chooses to hear</h2>
+    <p class="small" data-zh="在小組於新定一帶錄下的 61 段錄音中，質地只留下 8 段與自己最相像的聲音（明亮或低沉、有節奏或平順、平靜或突然），其餘全部過濾掉。點任一段聲音即可聽原始錄音。">Out of 61 recordings made by the group around Tân Định, the texture keeps the 8 whose texture matches its own (bright or dark, rhythmic or smooth, calm or sudden) and filters out the rest. Tap any sound to hear it raw.</p>
     <ul class="snd" id="snd"></ul>
     <details class="outs"><summary id="outCount">Filtered out</summary><ul class="snd" id="snd2"></ul></details>
   </div>
@@ -159,17 +160,17 @@ button:disabled{opacity:.45;cursor:default}
 .dlg .row{display:flex;gap:10px;justify-content:flex-end}
 </style>
 <section class="arch" id="archive"><div class="wrap">
-  <h2>Archive of translations</h2>
-  <p class="small" id="archNote">Every texture here was photographed in Tân Định market and the streets around it. Textures added by visitors become part of a shared record between the two species.</p>
+  <h2 data-zh="轉譯檔案庫">Archive of translations</h2>
+  <p class="small" id="archNote" data-zh="這裡的每一種質地都拍攝於新定市場與周邊街道。訪客加入的質地，會成為兩個物種之間共享紀錄的一部分。">Every texture here was photographed in Tân Định market and the streets around it. Textures added by visitors become part of a shared record between the two species.</p>
   <div class="grid" id="grid"></div>
 </div></section>
 
 <div class="dlg" id="dlg"><form id="dlgForm">
-  <h3>Add to the archive</h3>
-  <input id="fName" maxlength="60" placeholder="Name, e.g. Stall 14 brocade" required>
-  <input id="fOrigin" maxlength="80" placeholder="Where it was found">
-  <textarea id="fNote" maxlength="240" rows="3" placeholder="What this texture remembers"></textarea>
-  <div class="row"><button type="button" id="dlgCancel">Cancel</button><button class="pri" type="submit">Add</button></div>
+  <h3 data-zh="加入檔案庫">Add to the archive</h3>
+  <input id="fName" maxlength="60" placeholder="Name, e.g. Stall 14 brocade" data-zh-ph="名稱，例如：14 號攤的織錦" required>
+  <input id="fOrigin" maxlength="80" placeholder="Where it was found" data-zh-ph="在哪裡找到的">
+  <textarea id="fNote" maxlength="240" rows="3" placeholder="What this texture remembers" data-zh-ph="這塊質地記得什麼"></textarea>
+  <div class="row"><button type="button" id="dlgCancel" data-zh="取消">Cancel</button><button class="pri" type="submit" data-zh="加入">Add</button></div>
 </form></div>
 
 <style>
@@ -185,15 +186,15 @@ button:disabled{opacity:.45;cursor:default}
 footer{border-top:1px solid var(--line);padding-block:20px 32px;font-size:13px;color:var(--muted)}
 </style>
 <section class="how" id="how"><div class="wrap">
-  <h2>How the translation works</h2>
+  <h2 data-zh="轉譯如何運作">How the translation works</h2>
   <div class="steps">
-    <div><h3>1 · See</h3>A texture photographed in Saigon is cut into a grid of 32 columns and 24 rows. Its colours are reduced to a palette of four.</div>
-    <div><h3>2 · Pattern</h3>Each square becomes a woven mark: a bar where edges run up and down, a line where they run across, a diamond where both are strong, a dot where they are faint. The pattern is the score.</div>
-    <div><h3>3 · Hear</h3>The pattern is read like a page of text: three lines of 8 voices, left to right, top to bottom, about 30 seconds in all. Each mark plays a slice of a Tân Định recording the texture chose, cut at a real moment of impact. The same texture always gives the same message.</div>
+    <div data-zh="<h3>1 · 看見</h3>一張在西貢拍下的質地照片，被切成 32 欄 × 24 列的格子，顏色簡化成四種。"><h3>1 · See</h3>A texture photographed in Saigon is cut into a grid of 32 columns and 24 rows. Its colours are reduced to a palette of four.</div>
+    <div data-zh="<h3>2 · 圖樣</h3>每一格變成一個織紋記號：邊緣上下走向是短直線，左右走向是橫線，兩個方向都強是菱形，很淡是圓點。這張圖樣就是樂譜。"><h3>2 · Pattern</h3>Each square becomes a woven mark: a bar where edges run up and down, a line where they run across, a diamond where both are strong, a dot where they are faint. The pattern is the score.</div>
+    <div data-zh="<h3>3 · 聽見</h3>圖樣像一頁文字一樣被閱讀：三行，每行 8 個聲部，由左到右、由上到下，總共約 30 秒。每個記號播放一段質地選中的新定錄音，從真實的撞擊瞬間切下。同一種質地永遠傳出同一則訊息。"><h3>3 · Hear</h3>The pattern is read like a page of text: three lines of 8 voices, left to right, top to bottom, about 30 seconds in all. Each mark plays a slice of a Tân Định recording the texture chose, cut at a real moment of impact. The same texture always gives the same message.</div>
   </div>
   <div class="map" id="map"></div>
 </div></section>
-<footer><div class="wrap">Alien Signal II · NTNU × RMIT · Recordings by Pun, Aly, Bảo Châu, Casper, Selene and Tina; textures photographed in and around Tân Định market, December 2026.</div></footer>
+<footer><div class="wrap" data-zh="異星訊號 II · NTNU × RMIT · 錄音：Pun、Aly、Bảo Châu、Casper、Selene、Tina；質地拍攝於新定市場與周邊，2026 年 12 月。">Alien Signal II · NTNU × RMIT · Recordings by Pun, Aly, Bảo Châu, Casper, Selene and Tina; textures photographed in and around Tân Định market, December 2026.</div></footer>
 
 <script>
 {
@@ -203,46 +204,67 @@ const ANG=[.4,.75],RGH=[.008,.06];
 const COLS=32,VOICES=8,BANDS=3,ROWS=VOICES*BANDS,STEPS=COLS*BANDS,N=256,SR=44100;
 const SCALE=[0,3,5,7,10,12,15,17];
 const statusEl=$('#status');
-const say=t=>{statusEl.textContent=t};
+let LANG='en';try{LANG=localStorage.getItem('tt-lang')||(navigator.language||'').toLowerCase().startsWith('zh')&&'zh'||'en'}catch(e){}
+const T=(en,zh)=>LANG==='zh'?zh:en;
+let lastSay=null;const say=(t,z)=>{lastSay=[t,z];statusEl.textContent=z!=null?T(t,z):t};
+const tName=t=>LANG==='zh'&&t.zhName?t.zhName:t.name,tOrigin=t=>LANG==='zh'&&t.zhOrigin?t.zhOrigin:(t.origin||'');
+const sName=s=>LANG==='zh'&&s.zh?s.zh:s.name;
+function applyLang(){
+  document.documentElement.lang=LANG==='zh'?'zh-Hant':'en';
+  document.querySelectorAll('[data-zh]').forEach(el=>{if(el.dataset.en==null)el.dataset.en=el.innerHTML;el.innerHTML=LANG==='zh'?el.dataset.zh:el.dataset.en});
+  document.querySelectorAll('[data-zh-ph]').forEach(el=>{if(el.dataset.enPh==null)el.dataset.enPh=el.placeholder;el.placeholder=LANG==='zh'?el.dataset.zhPh:el.dataset.enPh});
+  $('#lang').textContent=LANG==='zh'?'EN':'中文';
+  renderMap();
+  if(typeof cur!=='undefined'&&cur&&an){show();setPlayLabel()}
+  if(typeof renderGrid==='function')renderGrid();
+  if(lastSay)say(...lastSay);
+}
 
-$('#map').innerHTML=[
+function renderMap(){$('#map').innerHTML=(LANG==='zh'?[
+ ['暖色 ↔ 冷色','節奏：暖色質地用快速重複填滿節拍；冷色質地只在拍點上發聲'],
+ ['幾何 ↔ 曲線','銳利、筆直、節拍精準的聲音 ↔ 柔軟、像泡泡般往上滑、帶搖擺的聲音'],
+ ['✦ 閃光點（細小的亮點）','在光線閃爍的那一格，灑上高音的「叮」聲'],
+ ['圖樣的重複','樂句：圖樣每隔幾步重複，音樂就每隔幾步重複'],
+ ['空間的深度','近拍的聲音乾淨、貼近；深長的走道或大廳會有回音'],
+ ['▮ ▬ ◆ ● 記號','短擊 · 延長音 · 大聲重音 · 輕柔的輕音'],
+]:[
  ['Warm ↔ cold colours','Rhythm: warm textures fill the beat with quick repeats; cold ones only play on the beat'],
  ['Geometric ↔ curvy shapes','Sharp, straight sounds with exact timing ↔ soft, bubbly sounds that glide upward and swing'],
  ['✦ Sparkle (small bright points)','High tings sprinkled over the music, at the exact squares where the light catches'],
  ['Repeat of the pattern','A riff: the music repeats after as many steps as the pattern does'],
  ['Depth of space','Close-up sounds dry and near; a deep aisle or hall echoes'],
  ['▮ ▬ ◆ ● Marks','Short hit · long held sound · loud accent · quiet ghost note'],
-].map(r=>`<div><span>${r[0]}</span><i>→</i><span>${r[1]}</span></div>`).join('');
+]).map(r=>`<div><span>${r[0]}</span><i>→</i><span>${r[1]}</span></div>`).join('')}
 
 /* ---------- procedural textures from our research ---------- */
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function weave(g,S,amt){const d=g.getImageData(0,0,S,S),p=d.data,r=rng(7);for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=(y*S+x)*4,k=((x>>1)+(y>>1))%2?amt:-amt,n=(r()-.5)*amt*1.4+k;p[i]+=n;p[i+1]+=n;p[i+2]+=n}g.putImageData(d,0,0)}
 function mk(draw,amt=14){const S=512,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');draw(g,S);weave(g,S,amt);return c}
 const PRE=[
- {id:'p-tandinh-01',name:'Tân Định fabric no.1',origin:'Copper and indigo pinwheels on brushed cotton',src:'tex/tandinh-01.jpg',geo:0.85,depth:0,rep:6},
- {id:'p-6864',name:'Embroidered lace',origin:'Fabric stall, Tân Định market',src:'tex/6864.jpg',geo:0.15,depth:0.1,rep:0},
- {id:'p-6865',name:'Sequin fabrics',origin:'Fabric stall, Tân Định market',src:'tex/6865.jpg',geo:0.3,depth:0.1,rep:0},
- {id:'p-6866',name:'Folded fabric bolts',origin:'Fabric stall, Tân Định market',src:'tex/6866.jpg',geo:0.8,depth:0.15,rep:0},
- {id:'p-6816',name:'Fabric aisle',origin:'Tân Định market',src:'tex/6816.jpg',geo:0.55,depth:1,rep:0},
- {id:'p-6857',name:'Fabric hall under flags',origin:'Tân Định market',src:'tex/6857.jpg',geo:0.5,depth:0.95,rep:10},
- {id:'p-6817',name:'Market hall and stalls',origin:'Tân Định market',src:'tex/6817.jpg',geo:0.55,depth:1,rep:0},
- {id:'p-6818',name:'Dried goods stall',origin:'Tân Định market',src:'tex/6818.jpg',geo:0.3,depth:0.6,rep:0},
- {id:'p-6873',name:'Wall of shoes',origin:'Tân Định market',src:'tex/6873.jpg',geo:0.4,depth:0.4,rep:4},
- {id:'p-6854',name:'Clock repair kiosk',origin:'Tân Định market',src:'tex/6854.jpg',geo:0.45,depth:0.2,rep:8},
- {id:'p-6868',name:'Steel roof trusses',origin:'Tân Định market',src:'tex/6868.jpg',geo:0.9,depth:0.7,rep:8},
- {id:'p-6858',name:'Worn floor tiles',origin:'Tân Định market',src:'tex/6858.jpg',geo:0.85,depth:0.85,rep:8},
- {id:'p-6867',name:'Blue tarp',origin:'Saigon street',src:'tex/6867.jpg',geo:0.2,depth:0.05,rep:0},
- {id:'p-6869',name:'Striped tarp',origin:'Saigon street',src:'tex/6869.jpg',geo:0.65,depth:0.05,rep:0},
- {id:'p-6827',name:'Terrazzo pavement',origin:'Saigon street',src:'tex/6827.jpg',geo:0.7,depth:0.1,rep:8},
- {id:'p-6829',name:'Church gate ironwork',origin:'Tân Định church',src:'tex/6829.jpg',geo:0.5,depth:0.5,rep:3},
- {id:'p-6833',name:'Pink church and tea umbrella',origin:'Tân Định church',src:'tex/6833.jpg',geo:0.45,depth:0.55,rep:0},
- {id:'p-6834',name:'Pink church wall',origin:'Tân Định church',src:'tex/6834.jpg',geo:0.6,depth:0,rep:0},
- {id:'p-6823',name:'Mossy wall with graffiti',origin:'Saigon alley',src:'tex/6823.jpg',geo:0.3,depth:0.2,rep:0},
- {id:'p-6879',name:'Peeling blue wall',origin:'Saigon alley',src:'tex/6879.jpg',geo:0.15,depth:0.1,rep:0},
- {id:'p-6826',name:'Pillar and green gate',origin:'Saigon alley',src:'tex/6826.jpg',geo:0.85,depth:0.3,rep:0},
- {id:'p-6876',name:'Painted wall stripe',origin:'Saigon alley',src:'tex/6876.jpg',geo:0.8,depth:0,rep:0},
- {id:'p-6855',name:'Marble wall',origin:'Saigon',src:'tex/6855.jpg',geo:0.25,depth:0.1,rep:0},
- {id:'p-6820',name:'Iron frames and cables',origin:'Saigon alley',src:'tex/6820.jpg',geo:0.75,depth:0.6,rep:0}
+ {id:'p-tandinh-01',zhName:'新定布料一號',zhOrigin:'銅色與靛藍風車紋棉布',name:'Tân Định fabric no.1',origin:'Copper and indigo pinwheels on brushed cotton',src:'tex/tandinh-01.jpg',geo:0.85,depth:0,rep:6},
+ {id:'p-6864',zhName:'刺繡蕾絲',zhOrigin:'新定市場布攤',name:'Embroidered lace',origin:'Fabric stall, Tân Định market',src:'tex/6864.jpg',geo:0.15,depth:0.1,rep:0},
+ {id:'p-6865',zhName:'亮片布',zhOrigin:'新定市場布攤',name:'Sequin fabrics',origin:'Fabric stall, Tân Định market',src:'tex/6865.jpg',geo:0.3,depth:0.1,rep:0},
+ {id:'p-6866',zhName:'摺疊布匹',zhOrigin:'新定市場布攤',name:'Folded fabric bolts',origin:'Fabric stall, Tân Định market',src:'tex/6866.jpg',geo:0.8,depth:0.15,rep:0},
+ {id:'p-6816',zhName:'布料走道',zhOrigin:'新定市場',name:'Fabric aisle',origin:'Tân Định market',src:'tex/6816.jpg',geo:0.55,depth:1,rep:0},
+ {id:'p-6857',zhName:'旗幟下的布料區',zhOrigin:'新定市場',name:'Fabric hall under flags',origin:'Tân Định market',src:'tex/6857.jpg',geo:0.5,depth:0.95,rep:10},
+ {id:'p-6817',zhName:'市場大廳與攤位',zhOrigin:'新定市場',name:'Market hall and stalls',origin:'Tân Định market',src:'tex/6817.jpg',geo:0.55,depth:1,rep:0},
+ {id:'p-6818',zhName:'乾貨攤',zhOrigin:'新定市場',name:'Dried goods stall',origin:'Tân Định market',src:'tex/6818.jpg',geo:0.3,depth:0.6,rep:0},
+ {id:'p-6873',zhName:'鞋牆',zhOrigin:'新定市場',name:'Wall of shoes',origin:'Tân Định market',src:'tex/6873.jpg',geo:0.4,depth:0.4,rep:4},
+ {id:'p-6854',zhName:'修錶小亭',zhOrigin:'新定市場',name:'Clock repair kiosk',origin:'Tân Định market',src:'tex/6854.jpg',geo:0.45,depth:0.2,rep:8},
+ {id:'p-6868',zhName:'鋼構屋頂桁架',zhOrigin:'新定市場',name:'Steel roof trusses',origin:'Tân Định market',src:'tex/6868.jpg',geo:0.9,depth:0.7,rep:8},
+ {id:'p-6858',zhName:'磨損的地磚',zhOrigin:'新定市場',name:'Worn floor tiles',origin:'Tân Định market',src:'tex/6858.jpg',geo:0.85,depth:0.85,rep:8},
+ {id:'p-6867',zhName:'藍色帆布',zhOrigin:'西貢街頭',name:'Blue tarp',origin:'Saigon street',src:'tex/6867.jpg',geo:0.2,depth:0.05,rep:0},
+ {id:'p-6869',zhName:'條紋帆布',zhOrigin:'西貢街頭',name:'Striped tarp',origin:'Saigon street',src:'tex/6869.jpg',geo:0.65,depth:0.05,rep:0},
+ {id:'p-6827',zhName:'磨石子人行道',zhOrigin:'西貢街頭',name:'Terrazzo pavement',origin:'Saigon street',src:'tex/6827.jpg',geo:0.7,depth:0.1,rep:8},
+ {id:'p-6829',zhName:'教堂鐵門花紋',zhOrigin:'新定教堂',name:'Church gate ironwork',origin:'Tân Định church',src:'tex/6829.jpg',geo:0.5,depth:0.5,rep:3},
+ {id:'p-6833',zhName:'粉紅教堂與茶攤陽傘',zhOrigin:'新定教堂',name:'Pink church and tea umbrella',origin:'Tân Định church',src:'tex/6833.jpg',geo:0.45,depth:0.55,rep:0},
+ {id:'p-6834',zhName:'粉紅教堂牆面',zhOrigin:'新定教堂',name:'Pink church wall',origin:'Tân Định church',src:'tex/6834.jpg',geo:0.6,depth:0,rep:0},
+ {id:'p-6823',zhName:'長苔塗鴉牆',zhOrigin:'西貢巷弄',name:'Mossy wall with graffiti',origin:'Saigon alley',src:'tex/6823.jpg',geo:0.3,depth:0.2,rep:0},
+ {id:'p-6879',zhName:'剝落的藍牆',zhOrigin:'西貢巷弄',name:'Peeling blue wall',origin:'Saigon alley',src:'tex/6879.jpg',geo:0.15,depth:0.1,rep:0},
+ {id:'p-6826',zhName:'柱子與綠色鐵門',zhOrigin:'西貢巷弄',name:'Pillar and green gate',origin:'Saigon alley',src:'tex/6826.jpg',geo:0.85,depth:0.3,rep:0},
+ {id:'p-6876',zhName:'彩繪牆面條紋',zhOrigin:'西貢巷弄',name:'Painted wall stripe',origin:'Saigon alley',src:'tex/6876.jpg',geo:0.8,depth:0,rep:0},
+ {id:'p-6855',zhName:'大理石牆',zhOrigin:'西貢',name:'Marble wall',origin:'Saigon',src:'tex/6855.jpg',geo:0.25,depth:0.1,rep:0},
+ {id:'p-6820',zhName:'鐵架與電線',zhOrigin:'西貢巷弄',name:'Iron frames and cables',origin:'Saigon alley',src:'tex/6820.jpg',geo:0.75,depth:0.6,rep:0}
 ];
 function dia(g,x,y,r,c){g.fillStyle=c;g.beginPath();g.moveTo(x,y-r);g.lineTo(x+r,y);g.lineTo(x,y+r);g.lineTo(x-r,y);g.closePath();g.fill()}
 function sq(g,x,y,r,a){g.save();g.translate(x,y);g.rotate(a);g.fillRect(-r,-r,r*2,r*2);g.restore()}
@@ -315,10 +337,10 @@ function ac(p){const n=p.length;let m=0;for(const v of p)m+=v;m/=n;const q=p.map
 
 function persona(a){
   const w=[];
-  w.push(a.geo>.6?'geometric, sharp':a.geo<.4?'curvy, bubbly':'mixed lines');
-  w.push(a.warmth>.62?'warm, busy':a.warmth<.38?'cool, slow':'mild, steady');
-  if(a.sparkle>.55)w.push('glittering');
-  w.push(a.depth>.6?'deep, echoing':a.depth<.25?'close, dry':'mid-distance');
+  w.push(a.geo>.6?T('geometric, sharp','幾何、銳利'):a.geo<.4?T('curvy, bubbly','曲線、泡泡感'):T('mixed lines','線條混合'));
+  w.push(a.warmth>.62?T('warm, busy','溫暖、節奏密集'):a.warmth<.38?T('cool, slow','冷調、節奏緩慢'):T('mild, steady','溫和、節奏穩定'));
+  if(a.sparkle>.55)w.push(T('glittering','閃閃發亮'));
+  w.push(a.depth>.6?T('deep, echoing','深遠、有回音'):a.depth<.25?T('close, dry','貼近、乾淨'):T('mid-distance','中等距離'));
   return w.join(' · ');
 }
 function params(a){
@@ -381,21 +403,23 @@ function drawPattern(g,W,H,col,reveal,flash){
 
 /* ---------- render readouts ---------- */
 function show(){
-  $('#texName').textContent=cur.name;$('#texOrigin').textContent=cur.origin||'';
+  $('#texName').textContent=tName(cur);$('#texOrigin').textContent=tOrigin(cur);
   $('#persona').textContent=persona(an);
-  const nums=[[an.warmth.toFixed(2),'warmth → '+['slow','steady','busy','very busy'][P.rhythm]+' rhythm'],[an.geo.toFixed(2),'geometry → '+(an.geo>.5?'sharp':'bubbly')+' · '+an.geoSrc],
-[sparks.size+'','sparkles → high tings'],
-    [an.per?'every '+an.per:'none','repeat → riff · '+an.repSrc],
-    [an.depth.toFixed(2),'depth → echo · '+an.depthSrc]];
+  const src=x=>x==='labelled'?T('labelled','人工標註'):T('estimated','自動估算');
+  const nums=[[an.warmth.toFixed(2),T('warmth → '+['slow','steady','busy','very busy'][P.rhythm]+' rhythm','冷暖 → '+['緩慢','穩定','密集','非常密集'][P.rhythm]+'節奏')],
+    [an.geo.toFixed(2),T('geometry → '+(an.geo>.5?'sharp':'bubbly'),'幾何 → '+(an.geo>.5?'銳利':'泡泡感'))+' · '+src(an.geoSrc)],
+    [sparks.size+'',T('sparkles → high tings','閃光點 → 高音叮聲')],
+    [an.per?T('every '+an.per,'每 '+an.per+' 步'):T('none','無'),T('repeat → riff','重複 → 樂句')+' · '+src(an.repSrc)],
+    [an.depth.toFixed(2),T('depth → echo','深度 → 回音')+' · '+src(an.depthSrc)]];
   $('#nums').innerHTML=nums.map(([v,k])=>`<div><b>${v}</b><span>${k}</span></div>`).join('');
   const kept=new Map(favs.map((s,i)=>[s.id,i+1]));
   const ul=$('#snd'),ul2=$('#snd2');ul.textContent='';ul2.textContent='';
   const row=(s,k)=>{const li=document.createElement('li');li.className=k?'kept':'out';
-    const i=document.createElement('i');i.textContent=k||'×';const sp=document.createElement('span');sp.textContent=s.name;const em=document.createElement('em');em.textContent=(k?'voice '+k+' · ':'')+s.by;
+    const i=document.createElement('i');i.textContent=k||'×';const sp=document.createElement('span');sp.textContent=sName(s);const em=document.createElement('em');em.textContent=(k?T('voice ','聲部 ')+k+' · ':'')+s.by;
     li.append(i,sp,em);li.onclick=()=>audition(s);return li};
   favs.forEach((s,i)=>ul.append(row(s,i+1)));
   SOUNDS.filter(s=>!kept.has(s.id)).forEach(s=>ul2.append(row(s,0)));
-  $('#outCount').textContent=(SOUNDS.length-favs.length)+' recordings filtered out';
+  $('#outCount').textContent=T((SOUNDS.length-favs.length)+' recordings filtered out','已過濾掉 '+(SOUNDS.length-favs.length)+' 段錄音');
   document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c.dataset.id===cur.id));
 }
 
@@ -408,8 +432,8 @@ async function setTexture(t){
   cur=t;
   an=analyse();an.depth=t.depth??an.dguess;an.depthSrc=t.depth!=null?'labelled':'estimated';if(t.rep!=null)an.per=t.rep;an.repSrc=t.rep!=null?'labelled':'estimated';if(t.geo!=null){an.geo=t.geo;an.soft=1-t.geo}an.geoSrc=t.geo!=null?'labelled':'estimated';P=params(an);
   if(playing){stop();setTimeout(start,450)}
-  if(SOUNDS.length){favs=choose(an);loadFavs().catch(e=>say('Could not load a recording: '+e.message))}
-  setActive();show();revealAt=performance.now();if(!playing){$('#play').disabled=true;say('Reading its pattern…')}
+  if(SOUNDS.length){favs=choose(an);loadFavs().catch(e=>say('Could not load a recording: '+e.message,'無法載入錄音：'+e.message))}
+  setActive();show();revealAt=performance.now();if(!playing){$('#play').disabled=true;say('Reading its pattern…','正在閱讀它的圖樣…')}
 }
 
 /* ---------- texture canvas ---------- */
@@ -436,13 +460,13 @@ function drawScore(now){
   const W=sc.width,H=sc.height,d=devicePixelRatio||1;sg.clearRect(0,0,W,H);
   sg.strokeStyle='rgba(127,214,200,.22)';sg.lineWidth=1*d;
   for(let j=0;j<VOICES;j++){const y=rowY(j,H);sg.beginPath();sg.moveTo(W*.04,y);sg.lineTo(W*.96,y);sg.stroke()}
-  if(playing){sg.fillStyle='rgba(239,138,90,.9)';sg.font=`600 ${12*d}px "Instrument Sans",system-ui,sans-serif`;const t=`line ${curBand+1} of ${BANDS}`;sg.fillText(t,W*.96-sg.measureText(t).width,28*d)}
+  if(playing){sg.fillStyle='rgba(239,138,90,.9)';sg.font=`600 ${12*d}px "Instrument Sans",system-ui,sans-serif`;const t=T(`line ${curBand+1} of ${BANDS}`,`第 ${curBand+1} 行／共 ${BANDS} 行`);sg.fillText(t,W*.96-sg.measureText(t).width,28*d)}
   sg.fillStyle='rgba(243,234,223,.5)';sg.font=`500 ${11*d}px "Instrument Sans",system-ui,sans-serif`;
   if(curCol>=0){const x=W*.04+(curCol+.5)/COLS*W*.92;sg.strokeStyle='rgba(239,138,90,.5)';sg.beginPath();sg.moveTo(x,0);sg.lineTo(x,H);sg.stroke()}
   strokes=strokes.filter(s=>now-s.born<9);
   for(const s of strokes){const age=(now-s.born)/9,a=1-age;squiggle(sg,s,W,H,d,a)}
   sg.font=`500 ${11*d}px "Instrument Sans",system-ui,sans-serif`;
-  favs.forEach((s,j)=>{const t=s.name.slice(0,28),y=rowY(j,H)-8*d,w=sg.measureText(t).width;sg.fillStyle='rgba(7,8,26,.82)';sg.fillRect(W*.04-4*d,y-11*d,w+8*d,15*d);sg.fillStyle='rgba(243,234,223,.75)';sg.fillText(t,W*.04,y)});
+  favs.forEach((s,j)=>{const t=sName(s).slice(0,28),y=rowY(j,H)-8*d,w=sg.measureText(t).width;sg.fillStyle='rgba(7,8,26,.82)';sg.fillRect(W*.04-4*d,y-11*d,w+8*d,15*d);sg.fillStyle='rgba(243,234,223,.75)';sg.fillText(t,W*.04,y)});
 }
 function squiggle(g,s,W,H,d,a){
   const x=W*.04+(s.col+.5)/COLS*W*.92,y=rowY(s.row,H),len=Math.max(12*d,Math.min((30+s.dur*160)*d,W*.97-x-22*d));let amp=(6+s.vel*14)*d;
@@ -489,13 +513,14 @@ function ting(c,ch,t,row,col){const s=favs[0],b=s&&BUFS[s.id];if(!b)return;const
 function doStep(c,ch,t,s,vis){const pos=s%STEPS,band=Math.floor(pos/COLS),col=pos%COLS,tt=t+(col%2?P.swing*stepDur():0);if(vis)queue.push({t:tt,col,band,mark:1});for(let v=0;v<VOICES;v++){const r=band*VOICES+v,i=r*COLS+col;if(sparks.has(i))ting(c,ch,tt+stepDur()*.5,r,col);if(!active[i])continue;hit(c,ch,tt,r,col,vis);
     const gl=glyphs[i];if(P.rhythm>1&&(gl==='v'||gl==='dia'))for(let k=1;k<P.rhythm;k++)hit(c,ch,tt+k*stepDur()/P.rhythm,r,col,false,1)}}
 function tick(){while(nextT<ac0.currentTime+.12){doStep(ac0,chain,nextT,step,true);nextT+=stepDur();step++}}
+function setPlayLabel(){const b=$('#play');b.textContent=playing?T('Stop','停止'):(b.disabled&&!favsReady()?T('Loading…','載入中…'):T('Translate to sound','轉譯成聲音'))}
 async function start(){
   if(!ac0)ac0=new AudioContext({sampleRate:SR});await ac0.resume();
-  chain=buildChain(ac0,ac0.destination);step=0;nextT=ac0.currentTime+.06;bedSrc=bed(ac0,chain,nextT,0);timer=setInterval(tick,25);playing=true;$('#play').textContent='Stop';say('Playing the pattern.')
+  chain=buildChain(ac0,ac0.destination);step=0;nextT=ac0.currentTime+.06;bedSrc=bed(ac0,chain,nextT,0);timer=setInterval(tick,25);playing=true;setPlayLabel();say('Playing the pattern.','正在播放圖樣。')
 }
-function stop(){clearInterval(timer);if(bedSrc){try{bedSrc.stop(ac0.currentTime+.4)}catch(e){}bedSrc=null}playing=false;queue=[];curCol=-1;if(chain){const m=chain.m;m.gain.setTargetAtTime(0,ac0.currentTime,.05);setTimeout(()=>m.disconnect(),400)}$('#play').textContent='Translate to sound'}
+function stop(){clearInterval(timer);if(bedSrc){try{bedSrc.stop(ac0.currentTime+.4)}catch(e){}bedSrc=null}playing=false;queue=[];curCol=-1;if(chain){const m=chain.m;m.gain.setTargetAtTime(0,ac0.currentTime,.05);setTimeout(()=>m.disconnect(),400)}setPlayLabel()}
 let aud=null;
-async function audition(s){if(!ac0)ac0=new AudioContext({sampleRate:SR});await ac0.resume();if(aud)try{aud.stop()}catch(e){}const b=await loadBuf(s);aud=ac0.createBufferSource();aud.buffer=b;const g=ac0.createGain();g.gain.value=.8;aud.connect(g).connect(ac0.destination);aud.start(0,0,Math.min(6,b.duration));say('Raw recording: '+s.name)}
+async function audition(s){if(!ac0)ac0=new AudioContext({sampleRate:SR});await ac0.resume();if(aud)try{aud.stop()}catch(e){}const b=await loadBuf(s);aud=ac0.createBufferSource();aud.buffer=b;const g=ac0.createGain();g.gain.value=.8;aud.connect(g).connect(ac0.destination);aud.start(0,0,Math.min(6,b.duration));say('Raw recording: '+s.name,'原始錄音：'+sName(s))}
 
 function loop(){try{loopBody()}catch(e){}requestAnimationFrame(loop)}
 function loopBody(){
@@ -503,7 +528,7 @@ function loopBody(){
   while(queue.length&&queue[0].t<=now){const e=queue.shift();if(e.mark){curCol=e.col;curBand=e.band;changed=true}else{e.born=now;strokes.push(e);lastHit=e;flash.set(e.row*COLS+e.col,now);changed=true}}
   for(const[k,t]of flash)if(now-t>.18)flash.delete(k);
   const was=reveal;reveal=REDUCE?COLS:Math.min(COLS,(performance.now()-revealAt)/1400*COLS);
-  if(!playing&&$('#play').disabled&&reveal>=COLS&&favsReady()){$('#play').disabled=false;$('#play').textContent='Translate to sound';say('Pattern ready. Press Translate to sound.')}
+  if(!playing&&$('#play').disabled&&reveal>=COLS&&favsReady()){$('#play').disabled=false;setPlayLabel();say('Pattern ready. Press Translate to sound.','圖樣完成，按「轉譯成聲音」。')}
   if(cur&&an){drawTex();drawPattern(pg,pc.width,pc.height,playing?curCol:-1,reveal,flash)}
   drawScore(now);
 }
@@ -522,12 +547,12 @@ async function toMp3(buf){
   const enc=new lamejs.Mp3Encoder(2,SR,192),L=buf.getChannelData(0),R=buf.getChannelData(1),parts=[],B=1152;
   const i16=x=>{const o=new Int16Array(x.length);for(let i=0;i<x.length;i++)o[i]=Math.max(-1,Math.min(1,x[i]))*32767;return o};
   const l=i16(L),r=i16(R);
-  for(let i=0;i<l.length;i+=B){const m=enc.encodeBuffer(l.subarray(i,i+B),r.subarray(i,i+B));if(m.length)parts.push(m);if(i%(B*400)===0){say(`Encoding… ${Math.round(i/l.length*100)}%`);await new Promise(z=>setTimeout(z))}}
+  for(let i=0;i<l.length;i+=B){const m=enc.encodeBuffer(l.subarray(i,i+B),r.subarray(i,i+B));if(m.length)parts.push(m);if(i%(B*400)===0){say(`Encoding… ${Math.round(i/l.length*100)}%`,`編碼中… ${Math.round(i/l.length*100)}%`);await new Promise(z=>setTimeout(z))}}
   const e=enc.flush();if(e.length)parts.push(e);return new Blob(parts,{type:'audio/mpeg'});
 }
 const slug=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^A-Za-z0-9]+/g,' ').trim().replace(/ /g,'_')||'texture';
-async function save(filename,data){if(!dl){const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();say('Saved '+filename);return}try{await dl.save({filename,data});say('Saved '+filename)}catch(e){say(e&&e.code==='declined'?'Save cancelled.':'Could not save: '+(e&&e.message||e))}}
-$('#expSound').onclick=async()=>{const sec=+$('#len').value,b=$('#expSound');b.disabled=true;try{await loadFavs();say('Rendering '+sec+' s of sound…');const buf=await renderBuffer(sec);const mp3=await toMp3(buf);await save(`${slug(cur.name)}_translation_${sec}s.mp3`,mp3)}catch(e){say('Export failed: '+e.message)}b.disabled=false};
+async function save(filename,data){if(!dl){const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();say('Saved '+filename,'已儲存 '+filename);return}try{await dl.save({filename,data});say('Saved '+filename,'已儲存 '+filename)}catch(e){say(e&&e.code==='declined'?T('Save cancelled.','已取消儲存。'):T('Could not save: ','無法儲存：')+(e&&e.message||e))}}
+$('#expSound').onclick=async()=>{const sec=+$('#len').value,b=$('#expSound');b.disabled=true;try{await loadFavs();say('Rendering '+sec+' s of sound…','正在產生 '+sec+' 秒的聲音…');const buf=await renderBuffer(sec);const mp3=await toMp3(buf);await save(`${slug(cur.name)}_translation_${sec}s.mp3`,mp3)}catch(e){say('Export failed: '+e.message,'匯出失敗：'+e.message)}b.disabled=false};
 $('#expCard').onclick=async()=>{
   const W=1920,H=1080,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
   g.fillStyle='#ef8a5a';g.fillRect(0,0,W,H);cover2(g,cur.img,40,40,450,450);
@@ -536,9 +561,9 @@ $('#expCard').onclick=async()=>{
   g.fillStyle='#07081a';g.fillRect(530,40,1350,920);
   const fake=[];for(let j=0;j<ROWS;j++)for(let i=0;i<COLS;i++)if(active[j*COLS+i]){const cell=an.cells[j*COLS+i];fake.push({gl:glyphs[j*COLS+i],row:j,v:j%VOICES,col:i,vel:clamp(.35+cell.v*.6),dur:P.decay*(.6+cell.v*.8)*.35,c:`${Math.round(cell.r*255)},${Math.round(cell.g*255)},${Math.round(cell.b*255)}`,seed:((i*7+j*3)%10)/10})}
   g.save();g.translate(530,40);g.strokeStyle='rgba(127,214,200,.25)';for(let j=0;j<VOICES;j++){const y=rowY(j,920);g.beginPath();g.moveTo(54,y);g.lineTo(1296,y);g.stroke()}
-  g.fillStyle='rgba(243,234,223,.6)';g.font='500 15px "Instrument Sans",system-ui,sans-serif';favs.forEach((s,j)=>g.fillText(s.name,54,rowY(j,920)-12));
+  g.fillStyle='rgba(243,234,223,.6)';g.font='500 15px "Instrument Sans",system-ui,sans-serif';favs.forEach((s,j)=>g.fillText(sName(s),54,rowY(j,920)-12));
   for(const s of fake)squiggle(g,s,1350,920,1,.9);g.restore();
-  g.fillStyle='#1a1020';g.font='700 40px "Instrument Sans",system-ui,sans-serif';g.fillText(cur.name,40,1030);g.font='600 22px "Instrument Sans",system-ui,sans-serif';g.fillText(persona(an)+'  ·  Alien Signal II',530,1030);
+  g.fillStyle='#1a1020';g.font='700 40px "Instrument Sans",system-ui,sans-serif';g.fillText(tName(cur),40,1030);g.font='600 22px "Instrument Sans",system-ui,sans-serif';g.fillText(persona(an)+'  ·  Alien Signal II',530,1030);
   c.toBlob(b=>save(`${slug(cur.name)}_card.png`,b),'image/png');
 };
 $('#expPat').onclick=()=>{const c=document.createElement('canvas');c.width=c.height=1600;drawPattern(c.getContext('2d'),1600,1600,-1,COLS,null);c.toBlob(b=>save(`${slug(cur.name)}_pattern.png`,b),'image/png')};
@@ -548,40 +573,42 @@ function cover2(g,img,x,y,w,h){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g
 const grid=$('#grid');let shared=[];
 function card(t){const b=document.createElement('button');b.className='card';b.dataset.id=t.id;
   let im;if(t.src){im=document.createElement('img');im.src=t.src;im.alt=''}else{im=document.createElement('canvas');im.width=im.height=200;const g=im.getContext('2d');if(!t.img)t.img=mk(t.draw,t.amt);cover(g,t.img,200,200)}
-  const d=document.createElement('div'),bb=document.createElement('b'),sp=document.createElement('span');bb.textContent=t.name;sp.textContent=t.origin||'';d.append(bb,sp);b.append(im,d);
+  const d=document.createElement('div'),bb=document.createElement('b'),sp=document.createElement('span');bb.textContent=tName(t);sp.textContent=tOrigin(t);d.append(bb,sp);b.append(im,d);
   b.onclick=async()=>{await setTexture(t);if(t.note)say(t.note);document.getElementById('translator').scrollIntoView({behavior:'smooth'})};return b}
 function renderGrid(){grid.textContent='';PRE.forEach(t=>grid.append(card(t)));shared.forEach(t=>grid.append(card(t)));if(cur)document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c.dataset.id===cur.id))}
 
-$('#toArchive').onclick=()=>{if(!db){say('The shared archive is not available in this view.');return}$('#fName').value=cur.id.startsWith('u-')?cur.name:'';$('#fOrigin').value=cur.id.startsWith('u-')?'':cur.origin||'';$('#fNote').value='';$('#dlg').classList.add('open');$('#fName').focus()};
+$('#toArchive').onclick=()=>{if(!db){say('The shared archive is not available in this view.','這個畫面無法使用共享檔案庫。');return}$('#fName').value=cur.id.startsWith('u-')?cur.name:'';$('#fOrigin').value=cur.id.startsWith('u-')?'':cur.origin||'';$('#fNote').value='';$('#dlg').classList.add('open');$('#fName').focus()};
 $('#dlgCancel').onclick=()=>$('#dlg').classList.remove('open');
 $('#dlgForm').onsubmit=async e=>{e.preventDefault();$('#dlg').classList.remove('open');
   const c=document.createElement('canvas');c.width=c.height=320;cover(c.getContext('2d'),cur.img,320,320);
   const id='t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const doc={name:$('#fName').value.trim().slice(0,60),origin:$('#fOrigin').value.trim().slice(0,80),note:$('#fNote').value.trim().slice(0,240),thumb:c.toDataURL('image/jpeg',.82),persona:persona(an),created:Date.now()};
-  try{await db.doc('textures/'+id).set(doc);say('Added to the archive.')}catch(err){say('Could not add: '+(err&&err.message||err))}};
+  try{await db.doc('textures/'+id).set(doc);say('Added to the archive.','已加入檔案庫。')}catch(err){say('Could not add: '+(err&&err.message||err),'無法加入：'+(err&&err.message||err))}};
 
 /* ---------- upload ---------- */
 async function useFile(f){
-  if(!f)return;say('Reading '+f.name+'…');
+  if(!f)return;say('Reading '+f.name+'…','正在讀取 '+f.name+'…');
   let img=null;
   try{img=await loadImg(URL.createObjectURL(f))}catch(e){try{img=await createImageBitmap(f)}catch(e2){}}
-  if(!img&&(/hei[cf]$/i.test(f.name)||/hei[cf]/i.test(f.type))){try{say('Converting HEIC photo…');if(!window.heic2any)await loadScript('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js');let out=await heic2any({blob:f,toType:'image/jpeg',quality:.85});if(Array.isArray(out))out=out[0];img=await loadImg(URL.createObjectURL(out))}catch(e3){}}
-  if(!img){say(/hei[cf]$/i.test(f.name)||/hei[cf]/i.test(f.type)?'This photo is in HEIC format, which this browser cannot open. Export it as JPG or PNG (or take a screenshot of it) and try again.':'Could not open '+f.name+'. Try a JPG or PNG image.');return}
+  if(!img&&(/hei[cf]$/i.test(f.name)||/hei[cf]/i.test(f.type))){try{say('Converting HEIC photo…','正在轉換 HEIC 照片…');if(!window.heic2any)await loadScript('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js');let out=await heic2any({blob:f,toType:'image/jpeg',quality:.85});if(Array.isArray(out))out=out[0];img=await loadImg(URL.createObjectURL(out))}catch(e3){}}
+  if(!img){say(/hei[cf]$/i.test(f.name)||/hei[cf]/i.test(f.type)?T('This photo is in HEIC format, which this browser cannot open. Export it as JPG or PNG (or take a screenshot of it) and try again.','這張照片是 HEIC 格式，瀏覽器無法開啟。請匯出成 JPG 或 PNG（或直接截圖）再試一次。'):T('Could not open '+f.name+'. Try a JPG or PNG image.','無法開啟 '+f.name+'，請改用 JPG 或 PNG。'));return}
   const name=f.name.replace(/\.[^.]+$/,'').slice(0,40)||'Saigon texture';
-  await setTexture({id:'u-'+Date.now(),name,origin:'Your upload · Saigon',img});
+  await setTexture({id:'u-'+Date.now(),name,origin:'Your upload · Saigon',zhName:name,zhOrigin:'你的上傳 · 西貢',img});
 }
-$('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';useFile(f).catch(err=>say('Could not read that image: '+err.message))};
+$('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';useFile(f).catch(err=>say('Could not read that image: '+err.message,'無法讀取這張圖片：'+err.message))};
 const tp=$('#texPane');tp.addEventListener('dragover',e=>{e.preventDefault();tp.classList.add('over')});tp.addEventListener('dragleave',()=>tp.classList.remove('over'));tp.addEventListener('drop',e=>{e.preventDefault();tp.classList.remove('over');useFile(e.dataTransfer.files[0])});
 
 $('#play').onclick=()=>playing?stop():start();
 
+$('#lang').onclick=()=>{LANG=LANG==='zh'?'en':'zh';try{localStorage.setItem('tt-lang',LANG)}catch(e){}applyLang()};
 /* ---------- boot ---------- */
 (async()=>{
+  applyLang();
   renderGrid();await setTexture(PRE[0]);sizeScore();requestAnimationFrame(loop);
   try{
     SOUNDS=await (await fetch('s/sounds.json')).json();
-    favs=choose(an);show();say('Loading the recordings this texture chose…');await loadFavs();
-  }catch(e){say('Could not load the recordings: '+e.message)}
+    favs=choose(an);show();say('Loading the recordings this texture chose…','正在載入這塊質地選中的錄音…');await loadFavs();
+  }catch(e){say('Could not load the recordings: '+e.message,'無法載入錄音：'+e.message)}
   if(!window.claude)$('#toArchive').hidden=true;
   try{if(window.claude){dl=await window.claude.use('downloads')}}catch(e){}
   try{if(window.claude){db=await window.claude.use('db');if(db){
