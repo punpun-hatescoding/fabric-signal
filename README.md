@@ -1,8 +1,8 @@
 # Texture translator · Alien Signal II
 
-Only in Saigon can we see these textures. Only in Saigon can we hear these sounds.
+Only in Tan Dinh can we see these textures. Only in Tan Dinh can we hear these sounds.
 
-A web page that turns a texture photographed in Saigon into a woven pattern, then plays that pattern as music made from field recordings around Tân Định market.
+A web page that turns a texture photographed in Tan Dinh into a woven pattern, then plays that pattern as music made from field recordings around Tân Định market.
 
 Alien Signal II · NTNU × RMIT · December 2026.
 Recordings by Aly, Bảo Châu, Casper, Selene, Tina and the first field set.
