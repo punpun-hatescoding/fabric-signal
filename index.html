@@ -620,7 +620,22 @@ function cymSize(){if(!CY)return;const c=cym.getBoundingClientRect(),b=$('#texPa
 function cymHit(s){if(!CY)return;const m=7-s.v;CY.E[m]=Math.max(CY.E[m],s.vel*(s.gl==='h'?.85:1));CY.hot=Math.min(1.4,CY.hot+s.vel*.09);if(s.gl==='dia'||s.v>=6)CY.kick=1}
 // the same texture always starts the plate in the same place
 // the fabric's own colours, kept readable on white
-function cymColours(){if(!rawPal.length)return[];return rawPal.map(c=>{const L=clamp(lum(c)/255,.28,.74);return vivid(c,L)})}
+function rgb2hsl(r,g,b){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;if(mx>mn){const d=mx-mn;s=d/(1-Math.abs(2*l-1));h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,s,l]}
+function hsl2rgb(h,s,l){h=((h%360)+360)%360;const C=(1-Math.abs(2*l-1))*s,X=C*(1-Math.abs((h/60)%2-1)),m=l-C/2;const[R,G,B]=h<60?[C,X,0]:h<120?[X,C,0]:h<180?[0,C,X]:h<240?[0,X,C]:h<300?[X,0,C]:[C,0,X];return[(R+m)*255,(G+m)*255,(B+m)*255]}
+// the fabric's main hue plus its most different second hue (and a third if there is one);
+// a one-colour fabric gets a related accent so the ripples always have contrast
+function cymColours(){if(!an||!an.cells)return[];
+  const N=24,W=new Float32Array(N),S=new Float32Array(N);
+  for(const c of an.cells){const[h,s,l]=rgb2hsl(c.r,c.g,c.b);if(s<.14||l<.07||l>.95)continue;const w=s*(1-Math.abs(l-.5)*1.4),b=Math.floor(h/15)%N;W[b]+=w;S[b]+=s*w}
+  const Wm=W.map((v,i)=>v*.5+W[(i+1)%N]*.25+W[(i+N-1)%N]*.25),dist=(a,b)=>Math.min(Math.abs(a-b),N-Math.abs(a-b));
+  let p1=0;Wm.forEach((v,i)=>{if(v>Wm[p1])p1=i});const tot=Wm.reduce((a,b)=>a+b,0);
+  const pick=ex=>{let best=-1;Wm.forEach((v,i)=>{if(ex.every(e=>dist(i,e)>=3)&&v>=Wm[p1]*.07&&(best<0||v>Wm[best]))best=i});return best};
+  const sat=i=>clamp((W[i]>0?S[i]/W[i]:.5)*1.25,.5,.9);
+  if(tot<.5)return[hsl2rgb(255,.6,.4),hsl2rgb(330,.7,.55),hsl2rgb(20,.8,.64),hsl2rgb(30,.85,.8)];
+  const h1=p1*15+7.5,s1=sat(p1),p2=pick([p1]);
+  let h2,s2;if(p2>=0){h2=p2*15+7.5;s2=sat(p2)}else{h2=h1+(h1>180&&h1<300?55:h1<60||h1>=330?-35:50);s2=Math.max(.6,s1)}
+  const p3=p2>=0?pick([p1,p2]):-1,h3=p3>=0?p3*15+7.5:h2,s3=p3>=0?sat(p3):s2;
+  return[hsl2rgb(h1,s1,.36),hsl2rgb(h3,s3,.5),hsl2rgb(h1,s1*.95,.63),hsl2rgb(h2,s2,.78)]}
 function cymSeed(){if(!CY||!an)return;const n=an.cells.length;for(let i=0;i<8;i++){CY.P[i]=an.cells[(i*97+13)%n].l*Math.PI*2;CY.W[i]=.3}
   CY.S=.75+an.geo*.35;CY.GE=clamp((an.geo-.3)/.5);CY.SH=an.sheer??0;
   const cs=cymColours();cs.forEach((c,i)=>{CY.C[i*3]=c[0]/255;CY.C[i*3+1]=c[1]/255;CY.C[i*3+2]=c[2]/255})}
