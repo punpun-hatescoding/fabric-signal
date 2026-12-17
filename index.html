@@ -700,10 +700,26 @@ function drawAnn(now,noSand){
     const t=sName(favs[v]).slice(0,26),tw=ag.measureText(t).width,right=Math.cos(th)>=0;if(y<14*d||y>AH-30*d||x<8*d||x>AW-8*d)continue;x=Math.max(10*d+(right?0:tw),Math.min(AW-10*d-(right?tw:0),x));
     ag.globalAlpha=a;ag.shadowColor='#fff';ag.shadowBlur=8*d;ag.fillStyle='#151515';ag.beginPath();ag.arc(x,y,3.2*d,0,7);ag.fill();ag.fillText(t,right?x+10*d:x-10*d-tw,y);ag.shadowBlur=0;ag.globalAlpha=1}
 }
-// the blob: a soft organic mask made of three drifting feathered circles
-function blobMask(t){const b=$('#texPane');if(REDUCE&&b.style.getPropertyValue('--blob'))return;
+// the blob: its shape follows the fabric's pattern.
+// curvy fabric (an.geo near 0) -> soft wobbly blob; geometric fabric (an.geo near 1) -> sharper, squarer shape.
+let geoNow=0,lastGeo=-1;
+function blobMask(t){const b=$('#texPane');
+  const target=an&&an.geo!=null?Math.min(1,Math.max(0,(an.geo-.3)/.5)):0; // same 0..1 scale as the Texture orb
+  if(REDUCE){if(Math.abs(target-lastGeo)<.001&&b.style.getPropertyValue('--blob'))return;geoNow=target;t=0}
+  else geoNow+=(target-geoNow)*.04; // glide between shapes when the fabric changes
+  lastGeo=target;const g=geoNow;
+  // 1 · feathered circles: the soft edge for curvy fabric; they grow past the corners as the shape turns square
+  const grow=g*42;
   const c=[[50+4*Math.sin(t*.21),50+3*Math.cos(t*.17),41],[50+7*Math.sin(t*.13+2),48+6*Math.sin(t*.19+1),36],[49+6*Math.cos(t*.16+4),52+7*Math.sin(t*.11+3),37]];
-  b.style.setProperty('--blob',c.map(([x,y,r])=>`radial-gradient(circle at ${x.toFixed(2)}% ${y.toFixed(2)}%,#000 ${r}%,transparent ${r+13}%)`).join(','))}
+  const feather=13*(1-g)+2*g;
+  b.style.setProperty('--blob',c.map(([x,y,r])=>`radial-gradient(circle at ${x.toFixed(2)}% ${y.toFixed(2)}%,#000 ${(r+grow).toFixed(1)}%,transparent ${(r+grow+feather).toFixed(1)}%)`).join(','));
+  // 2 · outline: a superellipse that goes from round and wobbly to a crisp rounded square
+  const n=2+12*Math.pow(g,1.5),size=50-9*g,wob=.06*(1-g),pts=[];
+  for(let i=0;i<96;i++){const a=i/96*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);
+    const k=1+wob*(Math.sin(a*3+t*.6)*.6+Math.sin(a*5-t*.45)*.4);
+    const x=Math.sign(ca)*Math.pow(Math.abs(ca),2/n),y=Math.sign(sa)*Math.pow(Math.abs(sa),2/n);
+    pts.push(`${(50+x*size*k).toFixed(2)}% ${(50+y*size*k).toFixed(2)}%`)}
+  b.style.clipPath=b.style.webkitClipPath=`polygon(${pts.join(',')})`}
 
 /* ---------- audio ---------- */
 let bedSrc=null,ac0=null,chain=null,playing=false,step=0,nextT=0,timer=null,queue=[];
