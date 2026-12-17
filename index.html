@@ -311,7 +311,6 @@ function renderMap(){$('#map').innerHTML=(LANG==='vi'?[
  ['✦ Điểm sáng (đốm sáng nhỏ)','Những tiếng "ting" cao rắc lên đúng những ô bắt sáng'],
  ['Hoa văn lặp lại','Câu nhạc: hoa văn lặp sau bao nhiêu bước thì nhạc lặp sau bấy nhiêu bước'],
  ['Độ sâu không gian','Ảnh cận cảnh nghe khô và gần; lối đi sâu hay hội trường thì vang'],
- ['▮ ▬ ◆ ● Ký hiệu','Gõ ngắn · ngân dài · nhấn mạnh · nốt khẽ'],
 ]:LANG==='zh'?[
  ['暖色 ↔ 冷色','節奏：暖色質地用快速重複填滿節拍；冷色質地只在拍點上發聲'],
  ['幾何 ↔ 曲線','銳利、筆直、節拍精準的聲音 ↔ 柔軟、像泡泡般往上滑、帶搖擺的聲音'],
@@ -325,7 +324,7 @@ function renderMap(){$('#map').innerHTML=(LANG==='vi'?[
  ['✦ Sparkle (small bright points)','High tings sprinkled over the music, at the exact squares where the light catches'],
  ['Repeat of the pattern','A riff: the music repeats after as many steps as the pattern does'],
  ['Depth of space','Close-up sounds dry and near; a deep aisle or hall echoes'],
- ['▮ ▬ ◆ ● Marks','Short hit · long held sound · loud accent · quiet ghost note'],
+ 
 ]).map(r=>`<div><span>${r[0]}</span><i>→</i><span>${r[1]}</span></div>`).join('')}
 
 /* ---------- procedural textures from our research ---------- */
