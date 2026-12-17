@@ -190,7 +190,7 @@ body.modal{overflow:hidden}
     <div class="orb o-col" id="oCol"><b>–</b><span data-zh="顏色" data-vi="Màu">Colour</span><em></em></div>
     <div class="orb o-tex" id="oTex"><b>–</b><span data-zh="質感" data-vi="Kết cấu">Texture</span><em></em></div>
   </div>
-  <div class="corner l"><b class="num">3</b><span data-zh="聽見轉譯" data-vi="Nghe bản chuyển ngữ">Hear the translation</span></div>
+  <div class="corner l"><span data-zh="聽見轉譯" data-vi="Nghe bản chuyển ngữ">Hear the translation</span></div>
   <div class="corner r" id="hud"></div>
 </section>
 
@@ -259,9 +259,10 @@ footer{margin-top:clamp(28px,4vw,48px);border-top:1px solid var(--line);padding-
   <div class="infoBox">
     <button class="xbtn" id="infoClose" aria-label="Close">×</button>
     <div class="hero" id="infoTitle">
-  <h1 data-zh="只在西貢看見。&lt;br&gt;只在西貢聽見。" data-vi="Chỉ Tân Định mới thấy.&lt;br&gt;Chỉ Tân Định mới nghe.">Seen only in Tan Dinh.<br>Heard only in Tan Dinh.</h1>
-  <p data-zh="人類只能看見，牠們只能聽見。這裡的每一種質地都拍攝於新定市場與西貢街頭，每一段聲音也都在那裡錄製。網站先把質地織成一張看得見的圖樣，再用質地最喜歡的市場聲音把圖樣演奏出來。沒有人能調整結果：每一種質地只有一種轉譯，就像它的來處一樣固定。" data-vi="Con người chỉ nhìn thấy, còn chúng chỉ nghe thấy. Mọi chất liệu ở đây đều được chụp ở chợ Tân Định và quanh Tân Định, và mọi âm thanh cũng được thu tại đó. Trang web dệt chất liệu thành một hoa văn nhìn thấy được, rồi chơi hoa văn ấy bằng những âm thanh chợ mà chất liệu thích nhất. Không ai chỉnh được kết quả: mỗi chất liệu chỉ có đúng một bản chuyển ngữ, cố định như chính nơi nó sinh ra.">Humans can only see; they can only hear. Every texture here was photographed in Tân Định market and around Tan Dinh, and every sound was recorded there too. The page weaves a texture into a pattern you can see, then plays that pattern with the market sounds it likes best. Nobody tunes the result: each texture has exactly one translation, as fixed as the place it came from.</p>
-  <p class="small vi" data-vi-hide>Chỉ Tân Định mới thấy. Chỉ Tân Định mới nghe.</p>
+  <h1 data-zh="布料如何感知世界？" data-vi="Vải cảm nhận thế giới như thế nào?">How Might Fabric Perceive the World?</h1>
+  <p data-zh="我們想像一個可能的未來：布料是與人類共存的外星生命，牠們以聲音為食，藉此感知周遭的環境。" data-vi="Chúng tôi hình dung một tương lai có thể xảy ra, nơi vải là những dạng sống ngoài hành tinh cùng tồn tại với con người và cảm nhận thế giới xung quanh bằng cách lấy âm thanh làm thức ăn.">We imagine a possible future in which fabrics are alien life forms that coexist with humans and perceive their surroundings by feeding on sound.</p>
+  <p data-zh="透過分析從新定市場採集的布料標本，研究者推測這些未知的生命如何經驗牠們的環境。" data-vi="Bằng cách phân tích các mẫu vải thu thập từ chợ Tân Định, các nhà nghiên cứu suy đoán cách những dạng sống chưa từng được biết đến này trải nghiệm môi trường của chúng.">By analysing fabric specimens collected from Tân Định Market, researchers speculate on how these unknown life forms experience their environment.</p>
+  <p data-zh="這些假想的感官經驗，被重建為人類能夠感知的影像與聲音。" data-vi="Những trải nghiệm giác quan giả định ấy được tái hiện thành hình ảnh và âm thanh mà con người có thể cảm nhận.">These hypothetical sensory experiences are reconstructed into forms of imagery and sound that humans can perceive.</p>
 </div>
     <div class="how">
   <h2 data-zh="轉譯如何運作" data-vi="Bản chuyển ngữ hoạt động thế nào">How the translation works</h2>
@@ -693,11 +694,11 @@ function drawAnn(now,noSand){
     ag.fillStyle=`rgba(21,21,21,${a})`;let z=Math.floor(s.seed*9973)+1;const rnd=()=>{z=z*16807%2147483647;return z/2147483647};
     for(let j=0;j<46;j++){const u=rnd()*2-1,th=th0+u*w,r=r0+Rb*.045*Math.sin(m*th*3+s.seed*6)*(1+life)+(rnd()-.5)*Rb*.03;ag.beginPath();ag.arc((ax+r*Math.cos(th))*d,(ay+r*Math.sin(th))*d,(.6+rnd()*.9)*d,0,7);ag.fill()}}
   if(AW/d<700)return;
-  ag.font=`500 ${11*d}px "IBM Plex Mono",monospace`;ag.textBaseline='middle';
+  ag.font=`500 ${15*d}px "IBM Plex Mono",monospace`;ag.textBaseline='middle';
   for(const v in lastLabel){const L=lastLabel[v],age=now-L.born;if(age>2.4||!favs[v]){delete lastLabel[v];continue}
     const a=age<.15?age/.15:Math.max(0,1-(age-1.2)/1.2),th=angOf(L.col),r=Rb*(1.0+v*.065)+Rb*.05;let x=(ax+r*Math.cos(th))*d,y=(ay+r*Math.sin(th))*d;
     const t=sName(favs[v]).slice(0,26),tw=ag.measureText(t).width,right=Math.cos(th)>=0;if(y<14*d||y>AH-30*d||x<8*d||x>AW-8*d)continue;x=Math.max(10*d+(right?0:tw),Math.min(AW-10*d-(right?tw:0),x));
-    ag.globalAlpha=a;ag.shadowColor='#fff';ag.shadowBlur=8*d;ag.fillStyle='#151515';ag.beginPath();ag.arc(x,y,2.5*d,0,7);ag.fill();ag.fillText(t,right?x+8*d:x-8*d-tw,y);ag.shadowBlur=0;ag.globalAlpha=1}
+    ag.globalAlpha=a;ag.shadowColor='#fff';ag.shadowBlur=8*d;ag.fillStyle='#151515';ag.beginPath();ag.arc(x,y,3.2*d,0,7);ag.fill();ag.fillText(t,right?x+10*d:x-10*d-tw,y);ag.shadowBlur=0;ag.globalAlpha=1}
 }
 // the blob: a soft organic mask made of three drifting feathered circles
 function blobMask(t){const b=$('#texPane');if(REDUCE&&b.style.getPropertyValue('--blob'))return;
