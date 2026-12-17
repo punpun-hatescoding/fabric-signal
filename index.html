@@ -417,7 +417,22 @@ function persona(a){
   w.push(a.depth>.6?T('deep, echoing','深遠、有回音'):a.depth<.25?T('close, dry','貼近、乾淨'):T('mid-distance','中等距離'));
   return w.join(' · ');
 }
+// genre: pale, soft-coloured fabrics -> lullaby (0); dark, saturated, contrasty fabrics -> grunge (1)
+function genreOf(a){let L=0,S=0,L2=0;for(const c of a.cells){const mx=Math.max(c.r,c.g,c.b),mn=Math.min(c.r,c.g,c.b),l=(mx+mn)/2,s=mx>mn?(mx-mn)/(1-Math.abs(2*l-1)):0;L+=l;L2+=l*l;S+=s}
+  const n=a.cells.length,m=L/n,sd=Math.sqrt(Math.max(0,L2/n-m*m));return clamp(((1-m)+S/n*.5+sd*.8-.77)/.35)}
+function genreName(G){return G<.2?T('lullaby','搖籃曲','ru ngủ'):G<.4?T('soft','輕柔','êm dịu'):G<.6?T('mellow street','街頭微醺','phố chậm'):G<.8?T('gritty','粗糙','gai góc'):T('grunge','垃圾搖滾','grunge')}
 function params(a){
+  const o=params0(a),G=genreOf(a);o.G=G;
+  o.base+=5-9*G;                                   // music-box high ... growling low
+  o.decay*=1.45-.9*G;                              // long and floating ... short and choppy
+  o.attack=Math.max(o.attack,.002+.05*(1-G)*(1-G));// gentle swells ... hard hits
+  o.wet=o.wet*(1.5-G)+.14*(1-G);o.room=Math.max(.4,o.room+1.8*(1-G)-.3*G);
+  if(G<.35){o.ftype='lowpass';o.cut=Math.min(o.cut,1200+G/.35*1800);o.q=Math.min(o.q,2)}
+  else if(G>.65&&o.ftype==='lowpass')o.cut=Math.max(o.cut,4200);
+  o.rhythm=G<.3?Math.min(o.rhythm,1):G>.7?Math.min(3,o.rhythm+1):o.rhythm;
+  o.density=.09+.07*G;o.grit=G<.35?0:Math.min(1,(G-.35)/.45);
+  return o}
+function params0(a){
   const soft=1-a.geo,wm=a.warmth,CH=[[],[],[7],[4,7],[3,6,10],[3,6,10,13]];
   return{bpm:96,decay:.6+soft*1.4,swing:soft*.14,attack:.004+soft*.06,glide:soft>.5?1+(soft-.5)*.45:1,
     ftype:a.geo>.5?'highpass':'lowpass',cut:a.geo>.5?160+a.edge*600:900+a.mean*2600,q:a.geo>.5?.8:1.5+soft*7,
@@ -571,23 +586,25 @@ float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float bes(float n,float x){x=max(x,.3);return sqrt(2./(PI*x))*cos(x-n*PI*.5-PI*.25)*smoothstep(n*.55,n+1.2,x);}
 vec2 rot(vec2 p,float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c)*p;}
+// square wave: the more geometric the fabric, the flatter the tops, so the forms come out as rectangles
+float sqw(float x){float k=mix(1.,7.,GE);return tanh(k*cos(x))/tanh(k);}
 // curvy fabrics ring like a round drum; geometric fabrics like a square plate
 float field(vec2 p){float r=length(p),a=atan(p.y,p.x),fc=0.,fs=0.,sw=.001;
   for(int i=0;i<8;i++){float w=W[i];sw+=w;
     fc+=w*bes(CN[i],CK[i]*S*r)*cos(CN[i]*a+PH[i])*(1.+r);
     vec2 m=MS[i]*S*1.6;float sg=(i%2==0)?-1.:1.;
-    fs+=w*(cos(m.x*PI*p.x*.5)*cos(m.y*PI*p.y*.5)*cos(PH[i]*.3)+sg*cos(m.y*PI*p.x*.5)*cos(m.x*PI*p.y*.5));}
-  return mix(fc,fs*.55,GE)/sqrt(sw);}
+    fs+=w*(sqw(m.x*PI*p.x*.5)*sqw(m.y*PI*p.y*.5)*cos(PH[i]*.3)+sg*sqw(m.y*PI*p.x*.5)*sqw(m.x*PI*p.y*.5));}
+  return mix(fc,fs*mix(.55,.4,GE),GE)/sqrt(sw);}
 // the swirling disc with a wobbly, softly blurred edge
-float disc(vec2 q){float r=length(q),an=atan(q.y,q.x),e=1.16+.06*sin(an*7.+T*.7)+.035*sin(an*13.-T)+A*.06;return 1.-smoothstep(e-.16,e,r);}
+float disc(vec2 q){float n=mix(2.,10.,GE),r=pow(pow(abs(q.x),n)+pow(abs(q.y),n),1./n),an=atan(q.y,q.x),cv=1.-GE,e=(1.12-.1*GE)+(.06*sin(an*7.+T*.7)+.035*sin(an*13.-T))*cv+A*.06;return 1.-smoothstep(e-.16,e,r);}
 // the fabric's colours: light at the rims, deepest in the cores
 vec3 ramp(float t){t=clamp(t,0.,1.)*3.;int i=int(min(floor(t),2.));return mix(C[3-i],C[2-i],smoothstep(0.,1.,t-float(i)));}
 void main(){
   vec2 fc=gl_FragCoord.xy;vec2 p=(fc-CEN)/(min(R.x,R.y)*.5)*1.1;float r=length(p);
-  float cv=1.-GE*.6;
-  p=rot(p,ANG+r*r*TW*cv+K*.06);
+  float cv=1.-GE;
+  p=rot(p,(ANG+r*r*TW+K*.06)*cv);
   p+=.08*cv*(1.+A*.6)*(vec2(vn(p*2.3+vec2(T*.15,0.)),vn(p*2.3+vec2(5.2,-T*.12)))-.5);
-  p*=1.+.04*sin(T*.4)+K*.04;
+  p*=1.+.04*sin(T*.4)*cv+K*.04;
   float ex=.006,env=disc(p),f=field(p),h0=abs(f)*env;
   float hx=abs(field(p+vec2(ex,0)))*disc(p+vec2(ex,0)),hy=abs(field(p+vec2(0,ex)))*disc(p+vec2(0,ex));
   vec2 g=vec2(hx-h0,hy-h0)/ex;
@@ -723,7 +740,19 @@ function blobMask(t){const b=$('#texPane');
 let bedSrc=null,ac0=null,chain=null,playing=false,step=0,nextT=0,timer=null,queue=[];
 function impulse(c,sec){const n=Math.floor(c.sampleRate*sec),b=c.createBuffer(2,n,c.sampleRate);for(let ch=0;ch<2;ch++){const x=b.getChannelData(ch);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)}return b}
 function shaper(c,k){const w=c.createWaveShaper(),n=1024,cv=new Float32Array(n),a=k*40;for(let i=0;i<n;i++){const x=i/(n-1)*2-1;cv[i]=a<.5?x:(1+a)*x/(1+a*Math.abs(x))*(.8/(1+a*.02))}w.curve=cv;w.oversample='2x';return w}
-function buildChain(c,out){const m=c.createGain();m.gain.value=1.6;const comp=c.createDynamicsCompressor();comp.threshold.value=-22;comp.ratio.value=6;comp.attack.value=.01;comp.release.value=.25;const lim=c.createDynamicsCompressor();lim.threshold.value=-3;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.1;const og=c.createGain();og.gain.value=.8;m.connect(comp).connect(lim).connect(og).connect(out);const dry=c.createGain();dry.connect(m);const conv=c.createConvolver();conv.buffer=impulse(c,P.room);const wet=c.createGain();wet.gain.value=P.wet;const send=c.createGain();send.connect(conv).connect(wet).connect(m);return{m,dry,send,wet}}
+function buildChain(c,out){const m=c.createGain();m.gain.value=1.6;const comp=c.createDynamicsCompressor();comp.threshold.value=-22;comp.ratio.value=6;comp.attack.value=.01;comp.release.value=.25;const lim=c.createDynamicsCompressor();lim.threshold.value=-3;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.1;const og=c.createGain();og.gain.value=.8*(1.15-.5*(P.G??.5));m.connect(comp).connect(lim).connect(og).connect(out);const dry=c.createGain();
+  if(P.grit>0){const gr=P.grit,clean=c.createGain();clean.gain.value=1-.88*gr;dry.connect(clean).connect(m);
+    // fuzz: uneven drive (like a cheap pedal), then a coarse bit-crush
+    const pre=c.createGain();pre.gain.value=1+gr*9;const ws=c.createWaveShaper(),n=4096,cv=new Float32Array(n),k=1.5+gr*10,b=.18*gr,q=Math.round(40-gr*33),nz=Math.tanh(k*(1+b))-Math.tanh(k*b),nz2=Math.tanh(k*(1-b))+Math.tanh(k*b);
+    for(let i=0;i<n;i++){const x=i/(n-1)*2-1;let y=Math.tanh(k*(x+b))-Math.tanh(k*b);y/=y>=0?nz:nz2;cv[i]=Math.round(y*q)/q}ws.curve=cv;ws.oversample='4x';
+    // amp buzz: the crushed sound is chopped by a low square wave
+    const buzz=c.createGain();buzz.gain.value=1-.22*gr;const lfo=c.createOscillator();lfo.type='square';lfo.frequency.value=55;const ld=c.createGain();ld.gain.value=.22*gr;lfo.connect(ld).connect(buzz.gain);lfo.start(0);
+    // dirty mids forward, fizz and boom cut, so it is gritty but never harsh
+    const mid=c.createBiquadFilter();mid.type='peaking';mid.frequency.value=1300;mid.Q.value=.9;mid.gain.value=6*gr;
+    const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3600;lp.Q.value=.4;const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=110;
+    const post=c.createGain();post.gain.value=.3/(1+gr*1.3);dry.connect(pre).connect(ws).connect(buzz).connect(mid).connect(lp).connect(hp).connect(post).connect(m)}
+  else dry.connect(m);
+  const conv=c.createConvolver();conv.buffer=impulse(c,P.room);const wet=c.createGain();wet.gain.value=P.wet;const send=c.createGain();send.connect(conv).connect(wet).connect(m);return{m,dry,send,wet}}
 function stepDur(){return 30/STEPS}
 function hit(c,ch,t,row,col,vis,sub){
   const v=row%VOICES,s=favs[v];if(!s)return;const buf=BUFS[s.id];if(!buf)return;
@@ -757,7 +786,7 @@ function setPlayLabel(){const b=$('#play');b.hidden=!cur;const loading=b.disable
   const tip=playing?T('Click to stop the Alien Signal','點一下，停止異星訊號','Bấm để dừng Tín hiệu Ngoài hành tinh'):loading?T('Reading the fabric…','正在閱讀布料…','Đang đọc tấm vải…'):T('Click to hear the Alien Signal','點一下，聆聽異星訊號','Bấm để nghe Tín hiệu Ngoài hành tinh');b.dataset.tip=tip;b.setAttribute('aria-label',tip)}
 async function start(){
   if(!ac0)ac0=new AudioContext({sampleRate:SR});await ac0.resume();
-  chain=buildChain(ac0,ac0.destination);step=0;nextT=ac0.currentTime+.06;bedSrc=bed(ac0,chain,nextT,0);timer=setInterval(tick,25);playing=true;setPlayLabel();say('Playing the pattern.','正在播放圖樣。')
+  chain=buildChain(ac0,ac0.destination);step=0;nextT=ac0.currentTime+.06;bedSrc=bed(ac0,chain,nextT,0);timer=setInterval(tick,25);playing=true;setPlayLabel();say(T('Playing · ','正在播放 · ','Đang phát · ')+genreName(P.G??.5)+'.')
 }
 function stop(){clearInterval(timer);if(bedSrc){try{bedSrc.stop(ac0.currentTime+.4)}catch(e){}bedSrc=null}playing=false;queue=[];curCol=-1;if(chain){const m=chain.m;m.gain.setTargetAtTime(0,ac0.currentTime,.05);setTimeout(()=>m.disconnect(),400)}setPlayLabel()}
 let aud=null;
